@@ -315,7 +315,7 @@ class EditorWindow:
                                     lambda w,e: projectaction.add_media_files(),
                                     lambda w,e: projectaction.delete_media_files(),
                                     projectaction.columns_count_launch_pressed,
-                                    projectaction.hamburger_pressed,  # lambda w,e: proxyediting.create_proxy_files_pressed(),
+                                    projectaction.hamburger_pressed,
                                     projectaction.media_filtering_select_pressed)
 
         self.media_panel = media_panel

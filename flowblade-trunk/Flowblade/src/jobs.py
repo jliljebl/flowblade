@@ -980,17 +980,17 @@ class ProxyRenderJobQueueObject(AbstractJobQueueObject):
                         callbackbridge.projectaction_actually_load_project(temp_saved_project_path, block_recent_files=False, is_first_video_load=False, is_autosave_load=False, replace_media_file_path=None)
                     
                     # Media add transcodes need media item icons updated.
-                    if self.is_media_add_transcode == True:
-                        for source_media_path, transcoded_media_path in _transcode_multi_replace.items():
-                            media_file = PROJECT().get_media_file_for_path(transcoded_media_path)
+                    for source_media_path, transcoded_media_path in _transcode_multi_replace.items():
+                        media_file = PROJECT().get_media_file_for_path(transcoded_media_path)
+                        if hasattr(media_file, "transcode_source_icon_path") == True:
                             media_file.icon_path = media_file.transcode_source_icon_path
                             media_file.create_icon()
-                            delattr(media_file, "transcode_source_icon_path")    
-
+                            delattr(media_file, "transcode_source_icon_path")   
+                        
                     _notify_remove_transcoding_completed_listerners()
 
                     _transcode_multi_replace = {}
-                    print("DO MULTI REPLACE")
+                    #print("DO MULTI REPLACE")
                     gui.media_list_view.widget.queue_draw()
 
 def add_transcoding_completed_listerner(listener):

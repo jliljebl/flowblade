@@ -122,10 +122,11 @@ _popover_media_file = None
 
 # Media post actions threads. There could be multiple running.
 # Object id -> thread object
-_media_add_post_action_threads = []
+_media_batch_render_threads = []
+_media_batch_render_threads_lock = threading.Lock()
 # Current add action data. THere is only one of these at a time since creteion/destoyin is 
 # determined by sequential user action.
-_media_add_post_context = None
+_media_add_render_batch = None
 
 #--------------------------------------- worker threads
 class LoadThread(threading.Thread):
@@ -191,7 +192,7 @@ class LoadThread(threading.Thread):
             GLib.idle_add(_enable_save) # Enable save if project saved before video project load.
         
         if self.do_post_media_add_actions == True:
-            _launch_post_media_add_actions_thread()
+            launch_media_item_batch_render()
 
     def _do_project_open(self, project):
         
@@ -313,7 +314,7 @@ class AddMediaFilesThread(threading.Thread):
     def run(self): 
         GLib.idle_add(self._change_cursor_watch)
 
-        global _media_add_post_action_threads, _media_add_post_context
+        global _media_batch_render_threads, _media_add_render_batch
 
         is_first_video_load = PROJECT().is_first_video_load()
         duplicates = []
@@ -387,14 +388,23 @@ class AddMediaFilesThread(threading.Thread):
         if len(duplicates) > 0:
             GLib.timeout_add(10, _duplicates_info, duplicates)
 
-        # Save media load context to created audio levels, proxies and do transcodes after media load is complete.
-        _media_add_post_context = MediaAddPostContext(filenames, to_be_transcoded, audio_levels_render_files)
+        # Create a batch of media items renders to be doen after load. 
+        if editorstate.PROJECT().get_project_property(appconsts.P_PROP_CREATE_PROXY_ON_LOAD) == True:
+            proxy_render_candidates = []
+            for f in filenames:
+                media_type = utils.get_media_type(f)
+                if media_type == appconsts.VIDEO or media_type == appconsts.IMAGE_SEQUENCE:
+                    media_file = PROJECT().get_media_file_for_path(f)
+                    proxy_render_candidates.append(media_file)
+        else:
+            proxy_render_candidates = []
+        _media_add_render_batch = MediaRenderBatch(proxy_render_candidates, to_be_transcoded, audio_levels_render_files)
 
         if is_first_video_load:
             GLib.timeout_add(10, _first_load_profile_check)
         elif is_first_video_load == False:
             # Not first video load so media is load complete, launch post actions.
-            _launch_post_media_add_actions_thread()
+            launch_media_item_batch_render()
 
     def _list_view_update(self):
         gui.media_list_view.fill_data_model()
@@ -455,100 +465,118 @@ class AddMediaFilesThread(threading.Thread):
     def _not_valid_producer(self, err):
         dialogs.not_valid_producer_dialog(err, gui.editor_window.window)
 
-    #def _start_media_add_transcode(self, media_items):
-    #    proxytranscodemanager.show_transcode_dialog(media_items, True)
 
 
-class MediaAddPostContext:
+class MediaRenderBatch:
     
-    def __init__(self, filenames, to_be_transcoded, audio_levels_render_files):
-        self.filenames = filenames
+    def __init__(self, proxy_render_candidates, to_be_transcoded, audio_levels_render_files):
+        self.proxy_render_candidates = proxy_render_candidates
         self.to_be_transcoded = to_be_transcoded
         self.audio_levels_render_files = audio_levels_render_files
 
     def do_transcode(self):
-        if len(self.to_be_transcoded) > 0:
-            return True
-        else:
-            return False
+        return (len(self.to_be_transcoded) > 0)
  
     def do_audio_levels_rendering(self):
-        if len(self.audio_levels_render_files) > 0:
-            return True
-        else:
-            return False
+        return (len(self.audio_levels_render_files) > 0)
 
     def do_proxy_creation(self):
-        return editorstate.PROJECT().get_project_property(appconsts.P_PROP_CREATE_PROXY_ON_LOAD)
+        return (len(self.proxy_render_candidates) > 0)
+
            
 
-def _launch_post_media_add_actions_thread():
-    global _media_add_post_action_threads, _media_add_post_context
-    t = PostMediaAddActionsThread(_media_add_post_context)
+def launch_media_item_batch_render(batch=None):
+    global _media_batch_render_threads, _media_add_render_batch
 
-    _media_add_post_context = None    
-    _media_add_post_action_threads.append(t)
-    t.start()
+    # If this calld to do media rendering after media add then batch is None and
+    # _media_add_render_batch contains batch data
+    if batch == None:
+        batch = _media_add_render_batch
+        _media_add_render_batch = None    
+
+    t = MediaRenderBatchThread(batch)
+
+    with _media_batch_render_threads_lock:
+        _media_batch_render_threads.append(t)
+        start_thread = len(_media_batch_render_threads) == 1
+
+    if start_thread:
+        t.start()
 
 
-class PostMediaAddActionsThread(threading.Thread):
-    def __init__(self, post_context):
+
+class  MediaRenderBatchThread(threading.Thread):
+    def __init__(self, render_batch):
         threading.Thread.__init__(self)
 
-        self.post_context = post_context
+        self.render_batch = render_batch
         self.transcode_completed = False
         
-    def run(self): 
+    def run(self):
+        print("RUN-----------------") 
 
-        if self.post_context.do_transcode() == False and \
-            self.post_context.do_proxy_creation() == False:             # No Proxies or transcode.
-            audiowaveformrenderer.launch_audio_levels_rendering(self.post_context.audio_levels_render_files)
-        elif self.post_context.do_transcode() == False and \
-            self.post_context.do_proxy_creation() == True:             # Proxies only.
-            audiowaveformrenderer.launch_audio_levels_rendering(self.post_context.audio_levels_render_files)
-            self.do_create_proxy_files()
-        elif self.post_context.do_transcode() == True and \
-            self.post_context.do_proxy_creation() == False:             # Transcode only.
-            audiowaveformrenderer.launch_audio_levels_rendering(self.post_context.audio_levels_render_files)
+        if self.render_batch.do_transcode() == False and \
+            self.render_batch.do_proxy_creation() == False:             # No Proxies or transcode.
+            self.do_audio_levels()
+
+        elif self.render_batch.do_transcode() == False and \
+            self.render_batch.do_proxy_creation() == True:             # Proxies only.
+            self.do_audio_levels()
+            self.do_proxy_files()
+            
+        elif self.render_batch.do_transcode() == True and \
+            self.render_batch.do_proxy_creation() == False:             # Transcode only.
+            self.do_audio_levels()
             self.do_transcode()
-        elif self.post_context.do_transcode() == True and \
-            self.post_context.do_proxy_creation() == True:             # Transcode and proxies.
-            audiowaveformrenderer.launch_audio_levels_rendering(self.post_context.audio_levels_render_files)
+            
+        elif self.render_batch.do_transcode() == True and \
+            self.render_batch.do_proxy_creation() == True:             # Transcode and proxies.
+            self.do_audio_levels()
+            # We transcoding always to be comnplete before we creatge proxy files for 
+            # trnascoded files, not original files.
             jobs.add_transcoding_completed_listerner(self)
             self.do_transcode()
             while self.transcode_completed == False:
                 time.sleep(0.1)
             jobs.remove_transcoding_completed_listerner(self)
-            self.do_create_proxy_files()
+            self.do_proxy_files()
 
-        global _media_add_post_action_threads
-        _media_add_post_action_threads.remove(self)
-    
-    def do_create_proxy_files(self):
-        proxy_creation_targets = []
-        for f in self.post_context.filenames:
-            media_type = utils.get_media_type(f)
-            if media_type == appconsts.VIDEO or media_type == appconsts.IMAGE_SEQUENCE:
-                media_file = PROJECT().get_media_file_for_path(f)
-                proxy_creation_targets.append(media_file)
+        global _media_batch_render_threads
         
-        if len(proxy_creation_targets) > 0:
-            jobs.set_show_panel_temp_block(True)
-            proxyediting.render_proxy_files_on_media_add(proxy_creation_targets)
+        # Start doing next if more render batches waiting. 
+        with _media_batch_render_threads_lock:
+            _media_batch_render_threads.remove(self)
 
+            next_thread = None
+            if len(_media_batch_render_threads) > 0:
+                next_thread = _media_batch_render_threads[0]
+
+        if next_thread is not None:
+            next_thread.start()
+    
+    def do_proxy_files(self):
+        if len(self.render_batch.proxy_render_candidates) > 0:
+            jobs.set_show_panel_temp_block(True)
+            print("DO PROXY FILES", self.render_batch.proxy_render_candidates)
+            proxyediting.render_proxy_files(self.render_batch.proxy_render_candidates)
 
     def do_transcode(self):
-        if self.post_context.do_transcode() == True:
-            GLib.idle_add(lambda: proxytranscodemanager.show_transcode_dialog(self.post_context.to_be_transcoded, True))
+        if self.render_batch.do_transcode() == True:
+            GLib.idle_add(lambda: proxytranscodemanager.show_transcode_dialog(self.render_batch.to_be_transcoded, True))
         else:
             self.transcode_completed = True
-    
+
+    def do_audio_levels(self):
+        if self.render_batch.do_audio_levels_rendering() == True:
+            audiowaveformrenderer.launch_audio_levels_rendering(self.render_batch.audio_levels_render_files)
+                    
+
     def notify_transcode_completed(self, transcode_items):
         new_file_names = []
         for source_media_path, transcoded_media_path in transcode_items.items():
             new_file_names.append(transcoded_media_path)
         
-        self.post_context.filenames = new_file_names
+        self.render_batch.filenames = new_file_names
 
         self.transcode_completed = True
 
@@ -649,7 +677,7 @@ def _first_load_profile_check():
                 return
 
     # Profile matched so media load is complete, launch post actions.
-    _launch_post_media_add_actions_thread()
+    launch_media_item_batch_render()
 
 def _not_matching_media_info_callback(dialog, response_id, media_file):
     dialog.destroy()
@@ -657,7 +685,7 @@ def _not_matching_media_info_callback(dialog, response_id, media_file):
     match_profile_index = mltprofiles.get_closest_matching_profile_index(media_file.info)
     profile = mltprofiles.get_profile_for_index(match_profile_index)
 
-    global _media_add_post_context
+    global _media_add_render_batch
 
     if response_id == Gtk.ResponseType.ACCEPT:
         if EDIT_MODE() == editorstate.KF_TOOL:
@@ -692,7 +720,7 @@ def _not_matching_media_info_callback(dialog, response_id, media_file):
     
     else:
         # Profile change not requested so media load is complete, launch post actions.
-        _launch_post_media_add_actions_thread()
+        launch_media_item_batch_render()
 
             
 def _enable_save():
@@ -1217,19 +1245,23 @@ def hamburger_pressed(launcher, widget, event, data):
     
 def _hamburger_menu_item_selected(action, variant, msg):
     if msg == "render proxies":
-        proxyediting.create_proxy_files_pressed()
+        proxy_candidate_files = proxyediting.get_proxy_render_candidates_from_media_files()
+        batch = MediaRenderBatch(proxy_candidate_files, [], [])
+        launch_media_item_batch_render(batch)
     elif msg == "render all proxies":
-        proxyediting.create_proxy_files_pressed(True)
+        proxy_candidate_files = proxyediting.get_proxy_render_candidates_from_media_files(True)
+        batch = MediaRenderBatch(proxy_candidate_files, [], [])
+        launch_media_item_batch_render(batch)
     elif msg == "render transcode files":
         selection = gui.media_list_view.get_selected_media_objects()
         if len(selection) < 1:
             return
             
-        media_items = []
+        transcode_target_files = []
         for media_item_widget in selection:
-            media_items.append(media_item_widget.media_file)
-
-        proxytranscodemanager.show_transcode_dialog(media_items)
+            transcode_target_files.append(media_item_widget.media_file)
+        batch = MediaRenderBatch([], transcode_target_files, [])
+        launch_media_item_batch_render(batch)
     elif msg == "select all":
         gui.media_list_view.select_all()
         gui.media_list_view.selected_objects[0].widget.grab_focus()
@@ -2889,9 +2921,11 @@ def media_file_menu_item_selected(action, variant, data):
         gui.media_list_view.select_media_file(media_file)
         delete_media_files()
     if item_id == "Render Proxy File":
-        proxyediting.create_proxy_menu_item_selected(media_file)
+        batch = MediaRenderBatch([media_file], [], [])
+        launch_media_item_batch_render(batch)
     if item_id == "Transcode Optimized Media":
-        proxytranscodemanager.show_transcode_dialog([media_file])
+        batch = MediaRenderBatch([], [media_file], [])
+        launch_media_item_batch_render(batch)
     if item_id == "Recreate Icon":
         (icon_path, length, info) = projectdata.thumbnailer.write_image(media_file.path)
         media_file.info = info
@@ -2920,7 +2954,9 @@ def media_file_multi_menu_item_selected(action, variant, msg):
     if msg == "Delete":
         delete_media_files()
     if msg == "Render Proxy":
-        proxyediting.create_proxy_files_pressed()
+        proxy_candidate_files = proxyediting.get_proxy_render_candidates_from_media_files()
+        batch = MediaRenderBatch(proxy_candidate_files, [], [])
+        launch_media_item_batch_render(batch)
     if msg == "Append to Timeline":
         append_selected_media_clips_into_timeline()
     if msg == "Move to Clicked Position":

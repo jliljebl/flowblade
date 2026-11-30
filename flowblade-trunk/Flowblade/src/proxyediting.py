@@ -147,20 +147,19 @@ class ProxyRenderRunnerThread(threading.Thread):
         jobs.set_show_panel_temp_block(False)
 
 # ------------------------------------------------------------- event interface
-def create_proxy_files_pressed(render_all=False):
+def get_proxy_render_candidates_from_media_files(render_all=False):
     media_files = []
     if render_all == False:
         media_file_widgets = gui.media_list_view.get_selected_media_objects()
         if len(media_file_widgets) == 0:
-            return
+            return None
             
         for w in media_file_widgets:
             media_files.append(w.media_file)
     else:
-        for item_id in editorstate.PROJECT().media_files:
-            media_files.append(editorstate.PROJECT().media_files[item_id])
+        media_files = editorstate.PROJECT().media_files
     
-    _do_create_proxy_files(media_files)
+    return media_files
 
 def create_proxy_menu_item_selected(media_file):
     media_files = []
@@ -168,7 +167,7 @@ def create_proxy_menu_item_selected(media_file):
 
     _do_create_proxy_files(media_files)
 
-def render_proxy_files_on_media_add(media_files):
+def render_proxy_files(media_files):
     _do_create_proxy_files(media_files, False, False)
 
 def _do_create_proxy_files(media_files, retry_from_render_folder_select=False, show_proxy_issues_window=True):
