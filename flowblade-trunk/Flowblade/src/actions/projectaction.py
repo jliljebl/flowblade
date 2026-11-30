@@ -498,6 +498,7 @@ def launch_media_item_batch_render(batch=None):
 
     with _media_batch_render_threads_lock:
         _media_batch_render_threads.append(t)
+        #print(len(_media_batch_render_threads))
         start_thread = len(_media_batch_render_threads) == 1
 
     if start_thread:
@@ -513,34 +514,17 @@ class  MediaRenderBatchThread(threading.Thread):
         self.transcode_completed = False
         
     def run(self):
-        print("RUN-----------------") 
+        #print("RUN-----------------") 
 
-        if self.render_batch.do_transcode() == False and \
-            self.render_batch.do_proxy_creation() == False:             # No Proxies or transcode.
-            self.do_audio_levels()
+        if self.render_batch.do_transcode() == True:
+            self.do_transcode()
 
-        elif self.render_batch.do_transcode() == False and \
-            self.render_batch.do_proxy_creation() == True:             # Proxies only.
-            self.do_audio_levels()
-            self.do_proxy_files()
-            
-        elif self.render_batch.do_transcode() == True and \
-            self.render_batch.do_proxy_creation() == False:             # Transcode only.
-            self.do_audio_levels()
-            self.do_transcode()
-            
-        elif self.render_batch.do_transcode() == True and \
-            self.render_batch.do_proxy_creation() == True:             # Transcode and proxies.
-            self.do_audio_levels()
-            # We transcoding always to be comnplete before we creatge proxy files for 
-            # trnascoded files, not original files.
-            jobs.add_transcoding_completed_listerner(self)
-            self.do_transcode()
-            while self.transcode_completed == False:
-                time.sleep(0.1)
-            jobs.remove_transcoding_completed_listerner(self)
+        if self.render_batch.do_proxy_creation() == True:
             self.do_proxy_files()
 
+        if self.render_batch.do_audio_levels_rendering() == True:
+            self.do_audio_levels()
+            
         global _media_batch_render_threads
         
         # Start doing next if more render batches waiting. 
@@ -557,19 +541,30 @@ class  MediaRenderBatchThread(threading.Thread):
     def do_proxy_files(self):
         if len(self.render_batch.proxy_render_candidates) > 0:
             jobs.set_show_panel_temp_block(True)
-            print("DO PROXY FILES", self.render_batch.proxy_render_candidates)
-            proxyediting.render_proxy_files(self.render_batch.proxy_render_candidates)
 
+            proxyediting.render_proxy_files(self.render_batch.proxy_render_candidates)
+            time.sleep(1.0) # We're gonna hit the next test too soon if we don't wait a bit and think all proxies are rendered.
+
+            while len(jobs.get_jobs_of_type(jobs.PROXY_RENDER)) > 0:
+                time.sleep(0.1)
+
+        jobs.set_show_panel_temp_block(False)
+            
     def do_transcode(self):
+        jobs.add_transcoding_completed_listerner(self)
+            
         if self.render_batch.do_transcode() == True:
             GLib.idle_add(lambda: proxytranscodemanager.show_transcode_dialog(self.render_batch.to_be_transcoded, True))
         else:
             self.transcode_completed = True
 
+        while self.transcode_completed == False:
+            time.sleep(0.1)
+
+        jobs.remove_transcoding_completed_listerner(self)
+            
     def do_audio_levels(self):
-        if self.render_batch.do_audio_levels_rendering() == True:
-            audiowaveformrenderer.launch_audio_levels_rendering(self.render_batch.audio_levels_render_files)
-                    
+        audiowaveformrenderer.launch_audio_levels_rendering(self.render_batch.audio_levels_render_files)
 
     def notify_transcode_completed(self, transcode_items):
         new_file_names = []
@@ -580,19 +575,6 @@ class  MediaRenderBatchThread(threading.Thread):
 
         self.transcode_completed = True
 
-            
-        # Update icons for media add transcoded files.
-        """
-        if self.transcode_info != None:
-            print("update transcoded", self.transcode_info)
-            for old_media_file in self.transcode_info:
-                media_file = PROJECT().get_media_file_for_path(old_media_file.path)
-                media_file.icon_path = media_file.transcode_source_icon_path
-                media_file.create_icon()
-                delattr(media_file, "transcode_source_icon_path")    
-            
-            gui.media_list_view.widget.queue_draw()
-        """
 
 class AddTitleItemThread(threading.Thread):
     
@@ -702,22 +684,13 @@ def _not_matching_media_info_callback(dialog, response_id, media_file):
 
         persistance.save_project(PROJECT(), path, profile.description()) #<----- HERE
 
-        """
-        if _media_add_post_context.do_transcode() == True:
-            transcode_update_load_project(path, to_be_transcoded)
-        else:
-            
-            
-            actually_load_project(path, False, True)
-        """
-        
         gui.tline_canvas.disconnect_mouse_events() # mouse events during load cause crashes because there is no data to handle
         updater.set_info_icon("document-open")
 
         load_launch = LoadThread(path, False, True)
         load_launch.set_do_post_media_add_actions(True)
         load_launch.start()
-    
+
     else:
         # Profile change not requested so media load is complete, launch post actions.
         launch_media_item_batch_render()
