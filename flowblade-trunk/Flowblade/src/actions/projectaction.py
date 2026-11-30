@@ -566,13 +566,7 @@ class  MediaRenderBatchThread(threading.Thread):
     def do_audio_levels(self):
         audiowaveformrenderer.launch_audio_levels_rendering(self.render_batch.audio_levels_render_files)
 
-    def notify_transcode_completed(self, transcode_items):
-        new_file_names = []
-        for source_media_path, transcoded_media_path in transcode_items.items():
-            new_file_names.append(transcoded_media_path)
-        
-        self.render_batch.filenames = new_file_names
-
+    def notify_transcode_completed(self):
         self.transcode_completed = True
 
 

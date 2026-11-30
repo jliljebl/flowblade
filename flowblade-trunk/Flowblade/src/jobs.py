@@ -987,7 +987,7 @@ class ProxyRenderJobQueueObject(AbstractJobQueueObject):
                             media_file.create_icon()
                             delattr(media_file, "transcode_source_icon_path")   
                         
-                    _notify_remove_transcoding_completed_listerners()
+                    notify_transcoding_completed_listerner()
 
                     _transcode_multi_replace = {}
                     #print("DO MULTI REPLACE")
@@ -1001,9 +1001,9 @@ def remove_transcoding_completed_listerner(listener):
     global _transcoding_completed_listeners
     _transcoding_completed_listeners.remove(listener)
 
-def _notify_remove_transcoding_completed_listerners():
+def notify_transcoding_completed_listerner():
     for listener in _transcoding_completed_listeners:
-        listener.notify_transcode_completed(_transcode_multi_replace)
+        listener.notify_transcode_completed()
 
 
 class FFmpegRenderThread(threading.Thread):

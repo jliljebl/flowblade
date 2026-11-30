@@ -573,6 +573,7 @@ def _transcode_response_callback(dialog, response_id, media_items, action_combo,
 
         proxyediting.create_transcode_files(media_items, enc_index, external_render_folder, action, is_media_add_transcode)
     else:
+        jobs.notify_transcoding_completed_listerner()
         dialog.destroy()
     
 def _get_transcode_encoding_combo():
