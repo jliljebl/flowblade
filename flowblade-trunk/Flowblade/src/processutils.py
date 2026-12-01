@@ -44,7 +44,7 @@ def update_sys_path(modules_path):
     sys.path.insert(0, modules_path + "/guiutils")
     sys.path.insert(0, modules_path + "/process")
     sys.path.insert(0, modules_path + "/container")
-    sys.path.insert(0, modules_path + "/actions")
+    sys.path.insert(0, modules_path + "/corelogic")
     sys.path.insert(0, modules_path + "/render")
     sys.path.insert(0, modules_path + "/launch")
     
