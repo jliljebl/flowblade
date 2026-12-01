@@ -554,7 +554,7 @@ class  MediaRenderBatchThread(threading.Thread):
         jobs.add_transcoding_completed_listerner(self)
             
         if self.render_batch.do_transcode() == True:
-            GLib.idle_add(lambda: proxytranscodemanager.show_transcode_dialog(self.render_batch.to_be_transcoded, True))
+            GLib.idle_add(lambda: proxyediting.launch_transcode(self.render_batch.to_be_transcoded, True))
         else:
             self.transcode_completed = True
 
@@ -1380,7 +1380,7 @@ def _add_image_sequence_callback(dialog, response_id, data):
         PROJECT().add_image_sequence_media_object(resource_path, file_name + "(img_seq)", length, ttl)
     else:
         media_object = PROJECT().add_image_sequence_transcode_target_media_object(resource_path, file_name + "(img_seq)", length, ttl)
-        proxytranscodemanager.show_transcode_dialog([media_object], True)
+        proxyediting.launch_transcode([media_object], True)
                 
     gui.media_list_view.fill_data_model()
     gui.bin_list_view.fill_data_model()

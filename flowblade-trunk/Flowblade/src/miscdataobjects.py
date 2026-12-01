@@ -31,7 +31,6 @@ NOTE: Do not use any external modules other then appconsts.
 import appconsts
 
 TRANSCODE_ENCODING = appconsts.TRANSCODE_ENCODING
-TRANSCODE_RELATIONS = appconsts.TRANSCODE_RELATIONS
 INGEST_ACTION = appconsts.INGEST_ACTION
 
 TRANSCODE_SELECTED_VARIABLEFR = appconsts.TRANSCODE_SELECTED_VARIABLEFR
@@ -42,6 +41,8 @@ TRANSCODE_ENCODING_NOT_SET = appconsts.TRANSCODE_ENCODING_NOT_SET
 INGEST_ACTION_NOTHING = appconsts.INGEST_ACTION_NOTHING
 INGEST_ACTION_TRANSCODE_SELECTED = appconsts.INGEST_ACTION_TRANSCODE_SELECTED
 INGEST_ACTION_TRANSCODE_ALL = appconsts.INGEST_ACTION_TRANSCODE_ALL
+
+TRANSCODE_TARGET_FOLDER = appconsts.TRANSCODE_TARGET_FOLDER
 
 
 class ProjectProxyEditingData:
@@ -58,24 +59,31 @@ class IngestTranscodeData:
     def __init__(self):
         self.data = {}
         self.data[TRANSCODE_ENCODING] = 0
-        self.data[TRANSCODE_RELATIONS] = {}
         self.data[INGEST_ACTION] = 0
 
         self.data[TRANSCODE_SELECTED_VARIABLEFR] = True
         self.data[TRANSCODE_SELECTED_IMGSEQ] = True
         self.data[TRANSCODE_SELECTED_INTERLACED] = True
 
-    def set_default_encoding(self, def_enc):
-        self.data[INGEST_ENCODING] = def_enc
+        self.data[TRANSCODE_TARGET_FOLDER] = None # None means no target folder set and internal 'ingest' folder used.
+
+    def set_encoding(self, def_enc):
+        self.data[TRANSCODE_ENCODING] = def_enc
         
-    def get_default_encoding(self):
+    def get_encoding(self):
         return self.data[TRANSCODE_ENCODING]
 
-    def set_default_encoding(self, def_enc):
-        self.data[TRANSCODE_ENCODING] = def_enc
+    def set_action(self, action):
+        self.data[INGEST_ACTION] = action
 
     def get_action(self):
         return self.data[INGEST_ACTION]
 
-    def set_action(self, action):
-        self.data[INGEST_ACTION] = action
+    def set_target_folder(self, target_folder):
+        if target_folder[-1] != "/":
+            target_folder = target_folder + "/"
+        self.data[TRANSCODE_TARGET_FOLDER] = target_folder
+
+    def get_target_folder(self):
+        return self.data[TRANSCODE_TARGET_FOLDER]
+

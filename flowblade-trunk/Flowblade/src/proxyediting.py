@@ -381,14 +381,15 @@ class ProxyProjectLoadThread(threading.Thread):
 
 
 # --------------------------------------------- transcoding
-# Different transcode cases requiring different code paths all go though here.
-# MEDIA ADD TRANSCODE: first load, no profile update for non-matching profile 
-# MEDIA ADD TRANSCODE: first load, do profile update for non-matching profile 
-# MEDIA ADD TRANSCODE: first load, matching profile 
-# MEDIA ADD TRANSCODE: not first load
-# EXISTING MEDIA TRANSCODE: create new media item
-# EXISTING MEDIA TRANSCODE: replace media item, no clips need to replaced
-# EXISTING MEDIA TRANSCODE: replace media item, clips need to replaced
+def launch_transcode(media_items, is_media_add_transcode):
+    enc_index = editorstate.PROJECT().ingest_data.get_encoding()
+    external_render_folder = editorstate.PROJECT().ingest_data.get_target_folder()
+    action = editorstate.PROJECT().ingest_data.get_action() 
+
+    print(enc_index, external_render_folder, action)
+
+    create_transcode_files(media_items, enc_index, external_render_folder, action, is_media_add_transcode)
+        
 def create_transcode_files(media_items, enc_index, external_render_folder, action_index, is_media_add_transcode):
     global runner_thread
     runner_thread = TranscodeRenderJobsCreateThread(media_items, enc_index, external_render_folder, action_index, is_media_add_transcode)

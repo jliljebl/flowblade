@@ -90,7 +90,7 @@ def get_file_chooser_button(title, action=Gtk.FileChooserAction.OPEN, parent=Non
     b.connect("clicked", _file_chooser_button_clicked)
     b.set_action = lambda a : _set_file_action(b, a)
     b.set_current_folder = lambda fp : _set_current_folder(b, fp)
-    b.get_current_folder = lambda : _get_current_folder(b)
+    b.get_current_folder = lambda : _get_current_folder(b) # returns initial value with "/" at end after that without "/" at the end
     b.set_current_folder_uri = lambda : _set_current_folder_uri(b)
     b.set_filename = lambda fn : _set_filename(b, fn)
     b.get_filenames = lambda : _get_filenames(b)

@@ -264,22 +264,25 @@ class ProxyManagerDialog:
         editorstate.PROJECT().set_project_property(appconsts.P_PROP_CREATE_PROXY_ON_LOAD, create_on_load_check.get_active())
 
 
+def _close_window(dialog):
+    dialog.destroy()
+
+
 class TranscodeManagerDialog:
     def __init__(self):
-        self.dialog = Gtk.Dialog(_("Transcode Settings"), gui.editor_window.window,
-                            Gtk.DialogFlags.MODAL | Gtk.DialogFlags.DESTROY_WITH_PARENT,
-                            (_("Close"), Gtk.ResponseType.CLOSE))
+        self.dialog = Gtk.Window()
 
         ingest_panel = self.get_ingest_panel()
         ingest_panel.set_size_request(430, 50)
 
-        guiutils.set_margins(ingest_panel, 8, 24, 12, 12)
-
-            
-        self.dialog.vbox.pack_start(ingest_panel, True, True, 0)
-        dialogutils.set_outer_margins(self.dialog.vbox)
+        guiutils.set_margins(ingest_panel, 8, 12, 12, 12)
         
-        self.dialog.connect('response', dialogutils.dialog_destroy)
+        self.dialog .set_transient_for(gui.editor_window.window)
+        self.dialog .set_title(_("Data Store Manager"))
+        self.dialog .connect("delete-event", lambda w, e:_close_window(self.dialog))
+        
+        self.dialog.add(ingest_panel)
+        self.dialog.set_position(Gtk.WindowPosition.CENTER)
         self.dialog.show_all()
 
     def get_ingest_panel(self):
@@ -287,7 +290,7 @@ class TranscodeManagerDialog:
         _maybe_create_ingest_data()
             
         # Encoding combo
-        self.ingest_enc_select = _get_transcode_encoding_combo()
+        self.ingest_enc_select = self._get_transcode_encoding_combo()
         self.ingest_enc_select.connect("changed", 
                                         lambda w,e: self.ingest_encoding_changed(w.get_active()), 
                                         None)
@@ -296,8 +299,38 @@ class TranscodeManagerDialog:
         row_enc.pack_start(self.ingest_enc_select, False, False, 0)
         row_enc.pack_start(Gtk.Label(), True, True, 0)
         
-        panel_encoding = guiutils.get_named_frame(_("Default Transcode Encoding"), row_enc)
+        panel_encoding = guiutils.get_named_frame(_("Transcode Encoding"), row_enc)
 
+        target_folder = editorstate.PROJECT().ingest_data.get_target_folder() 
+        target_folder_combo = Gtk.ComboBoxText()
+        target_folder_combo.append_text(_("Project Data Store"))
+        target_folder_combo.append_text(_("External Folder"))
+        if target_folder == None:
+            target_folder_combo.set_active(0)
+        else:
+            target_folder_combo.set_active(1)
+
+        target_row = guiutils.get_two_column_box(Gtk.Label(label=_("File Folder:")), target_folder_combo,  250)
+
+        data_folder_button = gtkbuilder.get_file_chooser_button(_("Select Folder"))
+        data_folder_button.set_action(Gtk.FileChooserAction.SELECT_FOLDER)
+        folder_label = Gtk.Label(label=_("External Folder:"))
+        if target_folder == None:
+            data_folder_button.set_current_folder(os.path.expanduser("~"))
+            folder_label.set_sensitive(False)
+            data_folder_button.set_sensitive(False)
+        else:
+            data_folder_button.set_current_folder(target_folder)
+        data_folder_button.connect_selection_changed(None, self.target_folder_selection_changed)
+
+        data_folder_row = guiutils.get_two_column_box(folder_label, data_folder_button, 250)
+
+        target_folder_combo.connect("changed", self.target_changed, folder_label, data_folder_button)
+
+        target_vbox = guiutils.get_vbox([target_row, data_folder_row], False)
+        target_frame = guiutils.get_named_frame(_("Save Location"), target_vbox)
+        target_frame.set_margin_top(24)
+            
         self.ingest_action_select = Gtk.ComboBoxText()
         self.ingest_action_select.append_text(_("No Action"))
         self.ingest_action_select.append_text(_("Suggest Transcode for Selected"))
@@ -333,7 +366,7 @@ class TranscodeManagerDialog:
         if editorstate.PROJECT().ingest_data.get_action() != appconsts.INGEST_ACTION_TRANSCODE_SELECTED:
             self.set_selection_gui_active(False)
 
-        ingest_section =  Gtk.VBox(False, 2)
+        ingest_section = Gtk.VBox(False, 2)
         ingest_section.pack_start(row_action, False, False, 0)
         ingest_section.pack_start(self.selection_label, False, False, 0)
         ingest_section.pack_start(self.selrow1, False, False, 0)
@@ -343,15 +376,25 @@ class TranscodeManagerDialog:
         panel_action = guiutils.get_named_frame(_("Media Add Action"), ingest_section)
         panel_action.set_margin_top(24)
 
+        close_button = Gtk.Button(_("Close"))
+        close_button.connect("clicked", lambda w: _close_window(self.dialog))
+
+        row_close = Gtk.HBox(False, 2)
+        row_close.pack_start(Gtk.Label(), True, True, 0)
+        row_close.pack_start(close_button, False, False, 0)
+        row_close.set_margin_top(24)
+        
         vbox = Gtk.VBox(False, 2)
         vbox.set_margin_top(12)
         vbox.pack_start(panel_encoding, False, False, 0)
+        vbox.pack_start(target_frame, False, False, 0)
         vbox.pack_start(panel_action, False, False, 0)
+        vbox.pack_start(row_close, False, False, 0)
 
         return vbox
 
     def ingest_encoding_changed(self, enc_index):
-        editorstate.PROJECT().ingest_data.set_default_encoding(enc_index)
+        editorstate.PROJECT().ingest_data.set_encoding(enc_index)
 
     def ingest_action_changed(self, action):
         editorstate.PROJECT().ingest_data.set_action(action)
@@ -360,6 +403,10 @@ class TranscodeManagerDialog:
         else:
             self.set_selection_gui_active(False)
 
+    def target_folder_selection_changed(self, target_folder_selection, data):
+        editorstate.PROJECT().ingest_data.set_target_folder(target_folder_selection.get_current_folder())
+        print(target_folder_selection.get_current_folder())
+        
     def _variable_changed(self, widget):
         editorstate.PROJECT().ingest_data.data[appconsts.TRANSCODE_SELECTED_VARIABLEFR] = widget.get_active()
 
@@ -380,6 +427,45 @@ class TranscodeManagerDialog:
         self.interlaced_cb.set_sensitive(active)
         self.interlaced_label.set_sensitive(active)
         self.selrow3.set_sensitive(active)
+
+    def target_changed(self, target_combo, folder_label, data_folder_button):
+        if target_combo.get_active() == 0:
+            folder_label.set_sensitive(False)
+            data_folder_button.set_sensitive(False)
+            external_render_folder = None
+        else:
+            folder_label.set_sensitive(True)
+            data_folder_button.set_sensitive(True)
+            external_render_folder = data_folder_button.get_current_folder()
+
+        editorstate.PROJECT().ingest_data.set_target_folder(external_render_folder)
+
+        print(external_render_folder)
+
+    def _get_transcode_encoding_combo(self):
+        ingest_enc_select = Gtk.ComboBoxText()
+        encodings = renderconsumer.transcode_encodings
+
+        if len(encodings) < 1: # no encoding options available, system does not have right codecs
+            editorstate.PROJECT().ingest_data.set_default_encoding(miscdataobjects.TRANSCODE_ENCODING_NOT_SET)
+            self.ingest_enc_select.append_text(_("No Encoding Options Available"))
+        else:
+            if editorstate.PROJECT().ingest_data.get_encoding() == miscdataobjects.TRANSCODE_ENCODING_NOT_SET:
+                # Environment has changed and ingest encodigns are now available.
+                editorstate.PROJECT().ingest_data.set_default_encoding(0)
+                
+            for enc in encodings:
+                ingest_enc_select.append_text(enc.name)
+        
+            current_enc = editorstate.PROJECT().ingest_data.get_encoding()
+            if current_enc >= len(encodings): # current encoding selection not available
+                current_enc = 0
+                editorstate.PROJECT().ingest_data.set_default_encoding(0)
+
+            ingest_enc_select.set_active(current_enc)
+
+        return ingest_enc_select
+
 
 class ProxyRenderIssuesWindow:
     def __init__(self, files_to_render, already_have_proxies, not_video_files, is_proxy_file, 
@@ -489,116 +575,6 @@ class ProxyRenderIssuesWindow:
             self.create_callback(self.files_to_render)
 
 
-#--------------------------------------------- transcode dialog
-# Different transcode cases requiring different code paths all go though here.
-# MEDIA ADD TRANSCODE: first load, no profile update for non-matching profile 
-# MEDIA ADD TRANSCODE: first load, do profile update for non-matching profile 
-# MEDIA ADD TRANSCODE: first load, matching profile 
-# MEDIA ADD TRANSCODE: not first load
-# EXISTING MEDIA TRANSCODE: create new media item
-# EXISTING MEDIA TRANSCODE: replace media item, no clips need to replaced
-# EXISTING MEDIA TRANSCODE: replace media item, clips need to replaced
-def show_transcode_dialog(media_items, is_media_add_transcode=False):
-    _maybe_create_ingest_data()
-    
-    dialog = Gtk.Dialog(_("Transcode Media"), None,
-                        None,
-                        (_("Cancel"), Gtk.ResponseType.REJECT,
-                         _("Transcode"), Gtk.ResponseType.ACCEPT))
-    
-    action_combo = Gtk.ComboBoxText()
-    action_combo.append_text(_("Create New Media Item"))
-    action_combo.append_text(_("Replace Media In Project"))
-    action_combo.set_active(0)
- 
-    action_row = guiutils.get_two_column_box(Gtk.Label(label=_("Action After Transcode:")), action_combo,  250)
-    action_vbox = guiutils.get_vbox([action_row], False)
-    action_frame = guiutils.get_named_frame(_("Action"), action_vbox)
- 
-    encoding_combo = _get_transcode_encoding_combo()
-    enc_row = guiutils.get_two_column_box(Gtk.Label(label=_("Transcode Encoding:")), encoding_combo,  250)
-    enc_vbox = guiutils.get_vbox([enc_row], False)
-    enc_frame = guiutils.get_named_frame(_("Encoding"), enc_vbox)
-
-    target_folder_combo = Gtk.ComboBoxText()
-    target_folder_combo.append_text(_("Project Data Store"))
-    target_folder_combo.append_text(_("External Folder"))
-    target_folder_combo.set_active(0)
-    target_row = guiutils.get_two_column_box(Gtk.Label(label=_("File Folder:")), target_folder_combo,  250)
-    
-    data_folder_button = gtkbuilder.get_file_chooser_button(_("Select Folder"))
-    data_folder_button.set_action(Gtk.FileChooserAction.SELECT_FOLDER)
-    data_folder_button.set_current_folder(os.path.expanduser("~") + "/")
-    folder_label = Gtk.Label(label=_("External Folder:"))
-    folder_label.set_sensitive(False)
-    data_folder_button.set_sensitive(False)
-    data_folder_row = guiutils.get_two_column_box(folder_label, data_folder_button, 250)
-
-    target_folder_combo.connect("changed", _terget_changed, folder_label, data_folder_button)
-        
-    target_vbox = guiutils.get_vbox([target_row, data_folder_row], False)
-    target_frame = guiutils.get_named_frame(_("Save Location"), target_vbox)
-
-    if is_media_add_transcode == False:
-        vbox = guiutils.get_vbox([action_frame, enc_frame, target_frame], False)
-    else:
-        vbox = guiutils.get_vbox([enc_frame, target_frame], False)
-
-    alignment = dialogutils.get_default_alignment(vbox)
-    dialogutils.set_outer_margins(dialog.vbox)
-    dialog.vbox.pack_start(alignment, True, True, 0)
-    dialog.set_default_response(Gtk.ResponseType.OK)
-    dialog.set_resizable(False)
-    dialog.connect('response', _transcode_response_callback, media_items, action_combo, encoding_combo, target_folder_combo, data_folder_button, is_media_add_transcode)
-    
-    dialog.show_all()
-
-def _terget_changed(target_combo, folder_label, data_folder_button):
-    if target_combo.get_active() == 0:
-        folder_label.set_sensitive(False)
-        data_folder_button.set_sensitive(False)
-    else:
-        folder_label.set_sensitive(True)
-        data_folder_button.set_sensitive(True)
-
-def _transcode_response_callback(dialog, response_id, media_items, action_combo, encoding_combo, target_folder_combo, data_folder_button, is_media_add_transcode):
-    if response_id == Gtk.ResponseType.ACCEPT: 
-        enc_index = encoding_combo.get_active()
-        if target_folder_combo.get_active() == 0:
-            external_render_folder = None
-        else:
-            external_render_folder = data_folder_button.get_filename() + "/"
-        action = action_combo.get_active()
-        dialog.destroy()
-
-        proxyediting.create_transcode_files(media_items, enc_index, external_render_folder, action, is_media_add_transcode)
-    else:
-        jobs.notify_transcoding_completed_listerner()
-        dialog.destroy()
-    
-def _get_transcode_encoding_combo():
-    ingest_enc_select = Gtk.ComboBoxText()
-    encodings = renderconsumer.transcode_encodings
-
-    if len(encodings) < 1: # no encoding options available, system does not have right codecs
-        editorstate.PROJECT().ingest_data.set_default_encoding(miscdataobjects.TRANSCODE_ENCODING_NOT_SET)
-        self.ingest_enc_select.append_text(_("No Encoding Options Available"))
-    else:
-        if editorstate.PROJECT().ingest_data.get_default_encoding() == miscdataobjects.TRANSCODE_ENCODING_NOT_SET:
-            # Environment has changed and ingest encodigns are now available.
-            editorstate.PROJECT().ingest_data.set_default_encoding(0)
-            
-        for enc in encodings:
-            ingest_enc_select.append_text(enc.name)
-    
-        current_enc = editorstate.PROJECT().ingest_data.get_default_encoding()
-        if current_enc >= len(encodings): # current encoding selection not available
-            current_enc = 0
-            editorstate.PROJECT().ingest_data.set_default_encoding(0)
-
-        ingest_enc_select.set_active(current_enc)
-
-    return ingest_enc_select
 
 
     
