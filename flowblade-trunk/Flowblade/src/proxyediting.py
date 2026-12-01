@@ -37,6 +37,7 @@ import editorstate
 import gui
 import guiutils
 import jobs
+import miscdataobjects
 import persistance
 import render
 import renderconsumer
@@ -382,6 +383,8 @@ class ProxyProjectLoadThread(threading.Thread):
 
 # --------------------------------------------- transcoding
 def launch_transcode(media_items, is_media_add_transcode):
+    if editorstate.PROJECT().ingest_data == None:
+        editorstate.PROJECT().ingest_data = miscdataobjects.IngestTranscodeData()
     enc_index = editorstate.PROJECT().ingest_data.get_encoding()
     external_render_folder = editorstate.PROJECT().ingest_data.get_target_folder()
     action = editorstate.PROJECT().ingest_data.get_action() 

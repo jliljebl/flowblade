@@ -39,6 +39,7 @@ import callbackbridge
 import editorlayout
 import editorpersistance
 from editorstate import PROJECT
+from editorstate import screen_size_small_height
 import gui
 import guicomponents
 import guipopover
@@ -84,6 +85,9 @@ _jobs = [] # proxy objects that represent background renders and provide info on
 _remove_list = [] # objects are removed from GUI with delay to give user time to notice copmpletion
 
 _jobs_render_progress_window = None
+
+_queued_batches_info = None # trancodes and proxy renderes are done in pathes to ensure correctness. 
+                            # This is info for user that after burrent batch next one may be coming.
 
  # If multiple files are transcoded with completion action ProxyRenderJobQueueObject.TRANSCODE_COMPLETED_ACTION_REPLACE_MEDIA_ITEM
  # then paths data is collect in this dict and replace action is done for all in a single go.
@@ -244,14 +248,24 @@ def create_jobs_list_view():
     return _jobs_list_view
 
 def get_jobs_panel():
-    global _jobs_list_view
+    global _jobs_list_view, _queued_batches_info
 
     actions_menu = guicomponents.HamburgerPressLaunch(_menu_action_pressed)
     actions_menu.do_popover_callback = True
     guiutils.set_margins(actions_menu.widget, 8, 2, 2, 18)
 
+    _queued_batches_info = Gtk.Label()
+    _queued_batches_info.set_margin_left(12)
+    _queued_batches_info.set_sensitive(False)
+    if screen_size_small_height() == True:
+        font_desc = "sans bold 8"
+    else:
+        font_desc = "sans bold 9"
+    _queued_batches_info.override_font(Pango.FontDescription(font_desc))
+        
     row2 =  Gtk.HBox()
     row2.pack_start(actions_menu.widget, False, True, 0)
+    row2.pack_start(_queued_batches_info, False, False, 0)
     row2.pack_start(Gtk.Label(), True, True, 0)
 
     panel = Gtk.VBox()
@@ -266,6 +280,16 @@ def get_active_jobs_count():
 def set_show_panel_temp_block(value):
     global _show_panel_temp_blocked
     _show_panel_temp_blocked = value
+
+def set_batches_info(batches_count):
+    global _queued_batches_info
+
+    if batches_count == 0:
+        _queued_batches_info.set_text("")
+    else:
+        _queued_batches_info.set_text(_("Job Batches: ") + str(batches_count))
+    _queued_batches_info.queue_draw()
+
 
 # ------------------------------------------------------------- module functions
 def _menu_action_pressed(launcher, widget, event, data):

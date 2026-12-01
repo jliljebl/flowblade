@@ -504,6 +504,7 @@ def launch_media_item_batch_render(batch=None):
     if start_thread:
         t.start()
 
+    GLib.idle_add(lambda: jobs.set_batches_info(len(_media_batch_render_threads)))
 
 
 class  MediaRenderBatchThread(threading.Thread):
@@ -538,6 +539,8 @@ class  MediaRenderBatchThread(threading.Thread):
         if next_thread is not None:
             next_thread.start()
     
+        GLib.idle_add(lambda: jobs.set_batches_info(len(_media_batch_render_threads)))
+
     def do_proxy_files(self):
         if len(self.render_batch.proxy_render_candidates) > 0:
             jobs.set_show_panel_temp_block(True)
