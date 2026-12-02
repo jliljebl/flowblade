@@ -232,7 +232,7 @@ def _get_dynamic_kb_shortcuts_panel(xml_file, tool_set):
 
     tools_vbox = Gtk.VBox()
     for tool_name, kb_shortcut in tool_set:
-        tools_vbox.pack_start(_get_kb_row(kb_shortcut, tool_name), False, False, 0)
+        tools_vbox.pack_start(_get_kb_row(str(kb_shortcut), tool_name), False, False, 0)
     tools_vbox.pack_start(_get_kb_row(_("Keypad 1-6"), _("Same as 1-6")), False, False, 0)
     tools = guiutils.get_named_frame(_("Edit Tools"), tools_vbox)
 
