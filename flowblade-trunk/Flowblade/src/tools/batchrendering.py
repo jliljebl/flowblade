@@ -111,12 +111,15 @@ class QueueRunnerThread(threading.Thread):
         self.running = True
         items = 0
         global render_queue, batch_window
+        something_was_rendered = False
         for render_item in render_queue.queue:
             if self.running == False:
                 break
             if render_item.render_this_item == False:
                 continue
-            
+        
+            something_was_rendered = True
+        
             current_render_time = 0
             batch_window.render_path = render_item.render_path
 
@@ -188,14 +191,20 @@ class QueueRunnerThread(threading.Thread):
         
         # Update view for render end
         GLib.idle_add(self._queue_done_update)
+        
+        if something_was_rendered == False:
+            GLib.idle_add(self._no_items_active)
 
+    def _no_items_active(self):
+        dialogutils.info_message(_("No active Render Items!"), "Nothing was rendered because there are no active render items\nin the render queue.", batch_window.window)
+    
     def _render_start_update(self, render_item):
         batch_window.update_queue_view()
         batch_window.current_render.set_text("  " + render_item.get_display_name())
         batch_window.current_file.set_text("  " +  os.path.basename(render_item.render_path))
 
     def _render_progress_update(self, render_fraction, items, display_time, current_render_time):
-        batch_window.update_render_progress(render_fraction, items, display_time, current_render_time)
+        batch_window.update_render_progress(render_fraction, items, display_time, current_render_time, self.running)
 
     def _progress_bar_update(self, fraction):
         batch_window.render_progress_bar.set_fraction(fraction)
@@ -919,8 +928,14 @@ class BatchRenderWindow:
         global queue_runner_thread
         queue_runner_thread = QueueRunnerThread()
         queue_runner_thread.start()
-
-    def update_render_progress(self, fraction, items, current_name, current_render_time_passed):
+        
+    def update_render_progress(self, fraction, items, current_name, current_render_time_passed, running):
+        
+        if running == False:
+            self.est_time_left.set_text("")
+            self.file_est.set_text("")
+            self.current_render_time.set_text("")
+            return 
 
         if self.render_path != None:
             try:
