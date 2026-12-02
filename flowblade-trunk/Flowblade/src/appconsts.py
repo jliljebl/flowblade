@@ -78,7 +78,7 @@ TLINE_HEIGHT = 260
 
 # Main layout minimum widths. Changing these will have effect on layout.
 MONITOR_AREA_WIDTH = 400
-PANEL_MEDIA_MINIMUM_SIZE = 400 #  Most panels have larger minimum widths then this and will expand Media panel if in same notebook.
+PANEL_MEDIA_MINIMUM_SIZE = 260 #  Most panels have larger minimum widths then this and will expand Media panel if in same notebook.
 PANEL_MULTI_EDIT_MINIMUM_SIZE = 470 # Render, and Jobs panels have larger have larger minimum widths then this and will expand Edit panel if in same notebook.
 
 # Property editing gui consts
