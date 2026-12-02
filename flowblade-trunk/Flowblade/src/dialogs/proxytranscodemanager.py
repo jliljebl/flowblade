@@ -333,7 +333,7 @@ class TranscodeManagerDialog:
             
         self.ingest_action_select = Gtk.ComboBoxText()
         self.ingest_action_select.append_text(_("No Action"))
-        self.ingest_action_select.append_text(_("Suggest Transcode for Selected"))
+        self.ingest_action_select.append_text(_("Transcode Selected Media Types"))
         self.ingest_action_select.append_text(_("Transcode All"))
         self.ingest_action_select.set_active(editorstate.PROJECT().ingest_data.get_action())
         self.ingest_action_select.connect(  "changed", 
@@ -344,22 +344,22 @@ class TranscodeManagerDialog:
         row_action.pack_start(self.ingest_action_select, False, False, 0)
         row_action.pack_start(Gtk.Label(), True, True, 0)
 
-        self.selection_label = guiutils.get_left_justified_box([Gtk.Label(label=_("Suggest Transcode for:"))])
-        self.selection_label.set_margin_top(4)
-        self.selection_label.set_margin_bottom(4)
         self.variable_rate_cb = Gtk.CheckButton()
         self.variable_rate_cb.set_active(editorstate.PROJECT().ingest_data.data[appconsts.TRANSCODE_SELECTED_VARIABLEFR])
         self.variable_rate_cb.connect("toggled", self._variable_changed)
+        self.variable_rate_cb.set_margin_left(4)
         self.variable_rate_label = Gtk.Label(label=_("Variable Frame Rate Video"))
         self.selrow1 = guiutils.get_checkbox_row_box(self.variable_rate_cb, self.variable_rate_label)
         self.image_sequence_cb = Gtk.CheckButton()
         self.image_sequence_cb.set_active(editorstate.PROJECT().ingest_data.data[appconsts.TRANSCODE_SELECTED_IMGSEQ])
         self.image_sequence_cb.connect("toggled", self._imgseq_changed)
+        self.image_sequence_cb.set_margin_left(4)
         self.image_sequence_label = Gtk.Label(label=_("Image Sequence Media"))
         self.selrow2 = guiutils.get_checkbox_row_box(self.image_sequence_cb, self.image_sequence_label)
         self.interlaced_cb = Gtk.CheckButton()
         self.interlaced_cb.set_active(editorstate.PROJECT().ingest_data.data[appconsts.TRANSCODE_SELECTED_INTERLACED])
         self.interlaced_cb.connect("toggled", self._interlaced_changed)
+        self.interlaced_cb.set_margin_left(4)
         self.interlaced_label = Gtk.Label(label=_("Interlaced Video"))
         self.selrow3 = guiutils.get_checkbox_row_box(self.interlaced_cb, self.interlaced_label)
         
@@ -368,7 +368,6 @@ class TranscodeManagerDialog:
 
         ingest_section = Gtk.VBox(False, 2)
         ingest_section.pack_start(row_action, False, False, 0)
-        ingest_section.pack_start(self.selection_label, False, False, 0)
         ingest_section.pack_start(self.selrow1, False, False, 0)
         ingest_section.pack_start(self.selrow2, False, False, 0)
         ingest_section.pack_start(self.selrow3, False, False, 0)
@@ -417,7 +416,6 @@ class TranscodeManagerDialog:
         editorstate.PROJECT().ingest_data.data[appconsts.TRANSCODE_SELECTED_IMGSEQ] = widget.get_active()
 
     def set_selection_gui_active(self, active):
-        self.selection_label.set_sensitive(active)
         self.variable_rate_cb.set_sensitive(active)
         self.variable_rate_label.set_sensitive(active)
         self.selrow1.set_sensitive(active)
