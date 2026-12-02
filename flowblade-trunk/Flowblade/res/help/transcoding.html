@@ -14,7 +14,12 @@
 
 <div id="toccontent">
 
+
 <div class="subject-header">Transcoding</div>
+
+<div id="toc"></div>
+
+
 <p>
 Transcoding is converting a digital media item from one encoding to another.
 </p>
@@ -22,76 +27,75 @@ Transcoding is converting a digital media item from one encoding to another.
 Within the context of video editing the reason for doing this is usually to have media with:
 <ul>
 <li> more suitable colorspace or screen dimensions.</li>
-<li> have a media item with better playback performace e.g. by converting a frame sequence to a video clip, or converting media to encoding supported by hardware decoding available in the system.</li>
+<li> better playback performace and responsiveness when editing. This is done e.g. by converting a frame sequence to a video clip or converting media to an encoding better suited for video editing.</li>
 </ul>
 </p>
 
-<div id="toc"></div>
-
-<h3>Transcoding Media Items</h3>
-
-<ol>
-<li> Press <b>Right Mouse</b> on Media Item and select menu item <b>Transcode Media</b>... from popup menu.</li>
-
-<li> <b>Transcode Media</b> Window will open with <b>Action</b>, <b>Encoding</b> and <b>Save Location</b> panels.</li>
+<h3>Transcoding In Flowblade</h3>
 <ul>
-<li> <b>Action</b> panel has <b>Action After Transcode</b> drop down menu with two otions:</li>
+<li> Only video and image sequence media can be transcoded.</li>
+<li>Media can be transcoded either when media is added to the Project or on demand later.</li>
 <ul>
-<li> <b>Create New Media Item</b> Creates a new Media Item and leaves Media Item used to request transcode as is.</li>
-<li> <b>Replace Media In Project</b> Replaces Media Item used to request transcode and all clips in Project created from it.</li>
+<li> Transcoding media when it is added to the Project creates new a Media Item from transcoded media.</li>
+<li> Transcoding an existing Media Item on demand replaces previous media with transcoded media in Media Item and all the clips in the Project created from it.</li>
+</ul>
+<li> All transcoded media will be created using Project Profile properties such as screen dimensions, fps, colorspace etc. to maximize utility in the current Project.</li>
 </ul>
 
-<li> <b>Encoding</b> panel has <b>Transcode Encoding</b> drop down menu that allows for selection encoding for the created clip. 
-<div class="note"><i>Note that all transcoded media will be created using Project Profile properties such as screen dimensions, fps, colorspace etc.</i></div></li>
+<h3>Transcode Settings Window</h3>
+<p> Select <b>Project > Transcode Settings</b> to display <b>Transcoding Settings Window</b>.</p>
+<p> Transcode Settings Window has three panels:</p>
+
+<ul>
+<li> <b>Transcode Encoding</b> panel has a drop down menu to select encoding for the transcoded clips.</li> 
 <li> <b>Save Location</b> panel has two widgets.</li>
+
 <ul>
 <li> <b>File Folder</b> drop down menu has two options:</li>
 <ul>
-<li> <b>Project Data Store</b> Transcoded file in saved in project's Data Store.</li>
-<li> <b>External Folder</b> Transcoded file is saved in a user defined folder.</li>
+<li> <b>Project Data Store</b> Transcoded files are saved in project's Data Store.</li>
+<li> <b>External Folder</b> Transcoded files are saved in a user defined folder.</li>
 </ul>
-<li> <b>External Folder</b> button activates if corresponding drop down menu selection is active and allows selecting the directory the transcoded file is saved in.</li>
+<li> <b>External Folder</b> button activates if corresponding drop down menu selection is active and allows selecting the directory where transcoded files are saved in.</li>
 </ul>
-</ul>
 
-<li> Press <b>Transcode</b> button to launch a transcode rendering job shown in <b>Jobs</b> panel.</li>
-</ol>
+<li> <b>Media Add Action</b> panel has drop down menu with three options to select action taken when media is added to the Project:</li>
 
-<h3>Transcoding Media on Load</h3>
-
-<p>With Flowblade you can transcode all possible media on load or set only certain certain types of media to be transcoded on load.</p>
-
-<ol>
-<li> Select menu item <b>Project > Transcode Settings</b> to open the settings dialog.</li>
-
-<li> In <b>Media Add Action</b> panel select option from drop down menu.</li>
 <ul>
 <li> <b> No Action</b> No action is taken on media load.</li>
-<li> <b>Suggest Transcode For Selected</b> Depending on selection below transcoding is performed on load for files of type:</li>
+<li> <b> Transcode Selected Types</b> Depending on selection below transcoding is performed on load for files of type:</li>
 <ul>
 <li> <b>Variable Frame Rate Video</b>.</li>
 <li> <b>Image Sequence Media</b></li>
 <li> <b>Interlaced Video</b></li>
 </ul>
-<li> <b>Transcode All Possible</b> Transcdoes all video and image sequence media clips.</li>
+<li> <b>Transcode All Possible</b> Transcodes all video and image sequence media clips.</li>
+</ul>
 </ul>
 
-<li> Press <b>Close</b> to make current settings selections active.</i></li>
+
+<h3>Transcoding on demand</h3>
+<ol>
+<li> Transcoding a single Media Item. </li>
+<ol>
+<li> Press <b>Right Mouse</b> on Media Item and select menu item <b>Transcode Media</b>... from popup menu.</li>
+<li> Media is transcoded and Project will be updated with transcoded media.</li>
+</ol>
+<li> Transcoding selected Media Items.</li>
+<ol>
+<li> Select a group of Media Items.</li>
+<li> Select menu item <b>Transcode Selected...</b> from Media Panel menu.</li>
+<li> Media is transcoded and Project will be updated with transcoded media.</li>
+</ol>
 </ol>
 
-<h3>Setting Default Transcoding Encoding</h3>
+<h3>Transcoding Media on Load</h3>
 
 <ol>
 <li> Select menu item <b>Project > Transcode Settings</b> to open the settings dialog.</li>
-
-<li> In <b>Default Transcode Encoding</b> panel select option from drop down menu.</li>
-<ul>
-<li> <b>H.264 Preset Ultrafast</b></li>
-<li> <b>MPEG 4 Preset Ultrafast</b></li>
-</ul>
-
-<li> Press <b>Close</b> to make current settings selections active.</i></li>
+<li> Select transcode action to perform when media is added to the Project, see section <b>Transcode Settings Window</b> above.</li>
 </ol>
+
 
 
 </div>
