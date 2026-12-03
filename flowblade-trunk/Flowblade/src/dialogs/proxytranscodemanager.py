@@ -148,7 +148,7 @@ class ProxyManagerDialog:
         self.ancode_on_load_check.connect("toggled", self.create_on_load_toggled)
         
         
-        proxy_on_load_label = Gtk.Label(label =_("Create Proxy File On Media Load"))
+        proxy_on_load_label = Gtk.Label(label =_("Create Proxy Files On Media Load"))
         row_create = guiutils.get_left_justified_box([self.ancode_on_load_check, proxy_on_load_label]) 
         row_create.set_margin_top(24)
 

@@ -21,16 +21,12 @@
 
 <p>Proxy editing is a method of editing in which original media clips are represented on the timeline by proxy clips.</p>
 
-<h3>Rationale</h3>
-
 <p>There are two main reasons to use proxy editing:</p>
 
 <ul>
   <li>Original media from which the program is edited places too high a demand on either disk bandwidth or CPU processing power for decoding to allow responsive editing.</li>
   <li>Original media is stored on a network server, slow external disk, or other media with restricted access, and accessing it directly does not allow responsive editing.</li>
 </ul>
-
-<h3>Generic Proxy Editing workflow</h3>
 
 <p>All proxy editing workflows have the same phases:</p>
 
@@ -44,57 +40,81 @@
 
 <h3>Flowblade proxy editing</h3>
 
+<h4>Proxy edit modes</h4>
+Flowblade implements proxy editing workflow by providing two edit modes that user can switch between. 
 <ol>
-  <li>
-    <strong>Creating Proxy Media</strong>
+  <li><strong>Use Original Media</strong> mode. <p>In this mode clips on Timeline use directly the media that has been added to the Project. This is the default, normal mode.</p></li>
+  <li> <strong>Use Proxy Media</strong> mode. <p>In this mode clips on Timeline use the created Proxy Media.</p><p>Original media is used if no Proxy Media has been created for a clip</p> </li>
+</ol>
+
+
+<h4>Setting Proxy file encoding and size</h4>
     <ol>
-      <li>Select <strong>Project-&gt;Proxy Manager</strong> from the menu and set the proxy file settings in the <strong>Proxy Encoding</strong> area.</li>
-      <li>Select video media files in the <strong>'Media'</strong> Panel.</li>
-      <li>Press the button with the proxy file icon next to the Delete button in the <strong>'Media'</strong> Panel.</li>
-      <li>If the Project is already in <strong>'Using Proxy Media'</strong> proxy mode, timeline clips using original media for which proxy media has been rendered will be replaced with proxy media immediately.</li>
+      <li>Select <b>Project > Proxy Manager</b> to open the Proxy Manager window.</li>
+      <li>Select encoding from the drop down menu displaying encoding options.</li>
+      <li>Select size from the drop down menu displaying size options. 
+      <ul> 
+      <li>Sizes are presented as vertical heights of create proxy files from <b>320p</b> to <b>1080p</b>.</li>
+      <li>if Preview Scaling is used select identical size for best performance, see chapter ...</li>
+      </ul>
+      </li>
     </ol>
-  </li>
-  <li>
-    <strong>Converting to use Proxy media</strong>
+    
+<h4>Creating Proxy files</h4>
+<ul>
+<li>
+<p>Creating proxies on media load.</p>
+    <ol>
+      <li>Select <b>Project > Proxy Manager</b> to open the Proxy Manager window.</li>
+      <li>Check option <b>Create Proxy Files On Media Load</b>.
+      <ul> 
+      <li>Proxy render jobs are launched for all video clips after Media items have been added to Bins.</li>
+      <li>If Preview Scaling is used select identical size for best performance, see chapter ...</li>
+      <li>If added Media is transcoded on load then the transcoding is performed and the Media Item added to the Bin before proxy render job is launched.</li>
+      </ul>
+      </li>
+    </ol>
+</li>
+<li><p>Creating proxies on demand.</p>
+      <ul> 
+      <li><b>Creating Proxy File for single Media Item.</b> Select <b>Create Proxy File</b> from Media Item context menu.</li>
+      <li><b>Creating Proxy File for selected Media Items.</b> Select <b>Create Proxies for Selected</b> from Media Panel menu.</li>
+      <li><b>Creating Proxy File for all Media Items.</b> Select <b>Create Proxies for All</b> from Media Panel menu.</li>
+      <li>Proxy render jobs are launched immediately unless proxies for target files already exist. In that case a dialog is presented to select the action to be taken, either re-rendering or using existing proxies.</li>
+      </ul>
+      
+</li>
+</ul>
+
+<h4>Workflow</h4>
+<ol>
+  <li>Set proxy file encoding and size, see above.  </li>
+  <li>Create proxy files, see above.</li>
+   
+  <li>Convert to mode <i>Use Proxy Media</i>.</strong>
     <ol>
       <li>Select <strong>Project-&gt;Proxy Manager</strong> to open the Proxy Manager.</li>
       <li>Press the <strong>Use Proxy Media</strong> button.</li>
+       <li>Changing mode may take a while.</li>
     </ol>
   </li>
-  <li>
-    <strong>Editing with proxy media</strong>
-    <ol>
+  <li>Edit using proxy media.</strong>
+    <ul>
       <li>Clips that use proxy media have a blue stripe indicating this status.</li>
       <li>A proxy editing indicator icon is displayed in the bottom-left corner.</li>
-      <li>If new proxy media is rendered, timeline clips using the corresponding original media will be replaced with proxy media immediately.</li>
+      <li>If new proxy media is rendered, Timeline Clips using the corresponding original media will be replaced with proxy media immediately.</li>
       <li>The Project can be saved normally and converted after loading to use the original media.</li>
-    </ol>
+    </ul>
   </li>
-  <li>
-    <strong>Converting to use Original Media</strong>
+    <li>Convert to mode <i>Use Original Media</i>.</strong>
     <ol>
-      <li>Select <strong>Project-&gt;Proxy Manager</strong> to open the Proxy Manager.</li>
+      <li>Select <strong>Project > Proxy Manager</strong> to open the Proxy Manager.</li>
       <li>Press the <strong>Use Original Media</strong> button.</li>
+        <li>Changing mode may take a while.</li>
+        <li>If any original media is missing it will be replaced with place holder media.</li>
     </ol>
   </li>
 </ol>
-
-<h3>Important notes about Flowblade proxy editing</h3>
-
-<div class="important">
-<ol>
-  <li><strong>DESTROYING ANY MEDIA while doing proxy editing WILL PREVENT CONVERTING BACK TO USING ORIGINAL MEDIA.</strong></li>
-  <li><strong>It is only possible to use all</strong> <em><strong>existing</strong></em> <strong>proxy media and clips, or all original media.</strong> It is not possible to use only some of the created proxy media.</li>
-</ol>
-</div>
-
-
-<div class="note">
-<p>Flowblade uses a programming technique that changes the paths used by media items and clips to point either to hidden proxy media or to the original media.</p>
-
-<p>Changing from one to the other is implemented by writing a hidden temporary project file to disk and replacing the paths when the project is read back. Because of this, any missing original media will cause conversion back to using original media to fail.</p>
-</div>
-
 
 </div>
 </div>

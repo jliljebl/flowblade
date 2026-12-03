@@ -601,8 +601,8 @@ def media_hamburger_popover_show(launcher, widget, callback):
     _media_panel_hamburger_menu.append_section(None, delete_section)
 
     mh_proxy_section = Gio.Menu.new()
-    add_menu_action(mh_proxy_section, _("Create Proxy for Selected"), "mediapanel.proxyrender", "render proxies", callback)
-    add_menu_action(mh_proxy_section, _("Create Proxy for All"), "mediapanel.proxyall", "render all proxies", callback)
+    add_menu_action(mh_proxy_section, _("Create Proxies for Selected"), "mediapanel.proxyrender", "render proxies", callback)
+    add_menu_action(mh_proxy_section, _("Create Proxies for All"), "mediapanel.proxyall", "render all proxies", callback)
     _media_panel_hamburger_menu.append_section(None, mh_proxy_section)
 
     
