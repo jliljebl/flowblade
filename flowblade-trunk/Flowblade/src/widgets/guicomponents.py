@@ -1593,10 +1593,10 @@ class MediaObjectWidget:
 
         if self.media_file.type != appconsts.PATTERN_PRODUCER:
             if self.media_file.is_proxy_file == True:
-                cr.set_source_surface(is_proxy_icon, 96, 6)
+                cr.set_source_surface(is_proxy_icon, 94, 3)
                 cr.paint()
             elif self.media_file.has_proxy_file == True:
-                cr.set_source_surface(has_proxy_icon, 96, 6)
+                cr.set_source_surface(has_proxy_icon, 94, 3)
                 cr.paint()
 
         if self.matches_project_profile == False:
