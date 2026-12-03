@@ -529,7 +529,6 @@ class  MediaRenderBatchThread(threading.Thread):
 
     def do_proxy_files(self):
         if len(self.render_batch.proxy_render_candidates) > 0:
-            jobs.set_show_panel_temp_block(True)
 
             proxyediting.render_proxy_files(self.render_batch.proxy_render_candidates)
             time.sleep(1.0) # We're gonna hit the next test too soon if we don't wait a bit and think all proxies are rendered.
