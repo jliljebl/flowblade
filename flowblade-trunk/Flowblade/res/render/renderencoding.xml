@@ -181,7 +181,10 @@
     <encodingoption name="FLAC / .mka" extension="mka" presetgroup="Audio" audiodesc="pcm" type="audio" resize="NA" qgroup="not_settable"> 
         <profile args="f=matroska acodec=flac vn=1 video_off=1" />
     </encodingoption>
-    <encodingoption name="AAC / .m4a" extension="mka" presetgroup="Audio" audiodesc="m4a" type="audio" resize="NA" qgroup="not_settable"> 
+    <encodingoption name="FLAC / .flac" extension="flac" presetgroup="Audio" audiodesc="flac" type="audio" resize="NA" qgroup="not_settable"> 
+        <profile args="f=flac acodec=flac map=0:a:0 c=a video_off=1" />
+    </encodingoption>
+    <encodingoption name="AAC / .m4a" extension="m4a" presetgroup="Audio" audiodesc="m4a" type="audio" resize="NA" qgroup="not_settable"> 
         <profile args="f=mp4 acodec=aac ab=256k vn=1 video_off=1" />
     </encodingoption>
     <encodingoption name="VORBIS / .ogg" extension="ogg" presetgroup="Audio" audiodesc="ogg" type="audio" resize="NA" qgroup="not_settable"> 
