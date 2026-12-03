@@ -242,19 +242,6 @@ class LoadThread(threading.Thread):
 
             gui.media_list_view.widget.queue_draw()
             updater.repaint_tline()
-    
-        # Update icons for media add transcoded files.
-        """
-        if self.transcode_info != None:
-            print("update transcoded", self.transcode_info)
-            for old_media_file in self.transcode_info:
-                media_file = PROJECT().get_media_file_for_path(old_media_file.path)
-                media_file.icon_path = media_file.transcode_source_icon_path
-                media_file.create_icon()
-                delattr(media_file, "transcode_source_icon_path")    
-            
-            gui.media_list_view.widget.queue_draw()
-        """
 
     def _exit_on_file_not_found_error(self, e):
         loaddialog.write_message(loaddialog.SHUTDOWN)
@@ -515,7 +502,6 @@ class  MediaRenderBatchThread(threading.Thread):
         self.transcode_completed = False
         
     def run(self):
-        #print("RUN-----------------") 
 
         if self.render_batch.do_transcode() == True:
             self.do_transcode()

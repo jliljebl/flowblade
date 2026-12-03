@@ -158,8 +158,8 @@ def get_proxy_render_candidates_from_media_files(render_all=False):
         for w in media_file_widgets:
             media_files.append(w.media_file)
     else:
-        media_files = editorstate.PROJECT().media_files
-    
+        media_files = editorstate.PROJECT().media_files.values()
+
     return media_files
 
 def create_proxy_menu_item_selected(media_file):
