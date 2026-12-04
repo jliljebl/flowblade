@@ -91,7 +91,9 @@ _snapping_submenu = None
 _kf_select_popover = None
 _kf_select_menu = None
  
- 
+_orphan_clip_popover = None
+_orphan_clip_menu = None
+  
 # -------------------------------------------------- menuitems builder functions
 def add_menu_action(menu, label, item_id, data, callback, active=True, app=None, shortcut_id=None, shortcut_txt=None):
     return guipopover.add_menu_action(menu, label, item_id, data, callback, active, app, shortcut_id, shortcut_txt)
@@ -107,7 +109,26 @@ def add_menu_action_all_items_radio(menu, items_data, item_id, selected_index, c
 
 
 # -------------------------------------------------- clip menus
+def _orphan_clip_popover_show(widget, clip, track, x, y, callback):
+
+    global _orphan_clip_popover, _orphan_clip_menu
+
+    if _orphan_clip_menu == None:
+        _orphan_clip_menu = guipopover.menu_clear_or_create(_clip_menu)
+
+        section = Gio.Menu.new()
+        add_menu_action(section, _("Restore Parent Media Item"), "clipmenu.restoreparentmediaitem",  ("restore_parent_media_item", None), callback)
+
+        _orphan_clip_menu.append_section(None, section)
+
+    rect = guipopover.create_rect(x, y)
+    _orphan_clip_popover = guipopover.new_mouse_popover(widget, _orphan_clip_menu, rect, Gtk.PositionType.TOP)
+
 def clip_popover_menu_show(widget, clip, track, x, y, callback):
+    if clip.is_orphan:
+        _orphan_clip_popover_show(widget, clip, track, x, y, callback)
+        return
+    
     if clip.is_blanck_clip:
         callbackbridge.movemodes_select_clip(track.id, track.clips.index(clip))
         blank_clip_popover_menu_show(widget, clip, track, x, y, callback)

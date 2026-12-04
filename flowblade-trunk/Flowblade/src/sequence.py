@@ -514,6 +514,7 @@ class Sequence:
         clip.slowmo_data = None # tuple (slowmo_type, orig_media_file_path, slowmo_clip_media_area, slowmo_speed_data,
                                 #        orig_media_in, orig_media_out)
         clip.link_seq_data = None # link_seq_data is uid of linked sequence
+        clip.is_orphan = False
 
     def clone_track_clip(self, track, index):
         orig_clip = track.clips[index]
@@ -598,9 +599,18 @@ class Sequence:
                     if clip.path in path_list:
                         return True
                 except:
-                    pass
+                    pass # blank clips don't have names
                     
         return False
+
+    def set_clips_orphan_state(self, item_paths, state):
+        for track in self.tracks:
+            for clip in track.clips:
+                try:
+                    if clip.path in item_paths:
+                        clip.is_orphan = state
+                except AttributeError:
+                    pass # blank clips don't have names
 
     # ------------------------------------------ blanks
     def create_and_insert_blank(self, track, index, length):

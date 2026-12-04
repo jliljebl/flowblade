@@ -375,6 +375,9 @@ class AddMediaFilesThread(threading.Thread):
         if len(duplicates) > 0:
             GLib.timeout_add(10, _duplicates_info, duplicates)
 
+        PROJECT().unorphan_clips(filenames)
+        GLib.idle_add(updater.repaint_tline)
+                
         # Create a batch of media items renders to be doen after load. 
         if editorstate.PROJECT().get_project_property(appconsts.P_PROP_CREATE_PROXY_ON_LOAD) == True:
             proxy_render_candidates = []
@@ -485,7 +488,6 @@ def launch_media_item_batch_render(batch=None):
 
     with _media_batch_render_threads_lock:
         _media_batch_render_threads.append(t)
-        #print(len(_media_batch_render_threads))
         start_thread = len(_media_batch_render_threads) == 1
 
     if start_thread:
@@ -1454,6 +1456,7 @@ def delete_media_files(force_delete=False):
         return
     
     file_ids = []
+    deleted_media_paths = []
     # Get:
     # - list of integer keys to delete from Project.media_files
     # - list of indexes to delete from Bin.file_ids
@@ -1466,6 +1469,8 @@ def delete_media_files(force_delete=False):
             editorstate._monitor_media_file = None
             gui.clip_editor_b.set_sensitive(False)
 
+        deleted_media_paths.append(media_obj.media_file.path)
+        
     # Check for proxy rendering issues if not forced delete
     if not force_delete:
         proxy_issues = False
@@ -1491,6 +1496,9 @@ def delete_media_files(force_delete=False):
     gui.media_list_view.fill_data_model()
     _enable_save()
     gui.editor_window.bin_info.display_bin_info()
+
+    PROJECT().mark_clips_orphan(deleted_media_paths)
+    updater.repaint_tline()
 
 def replace_media_file(media_file):
     dialogs.replace_media_dialog(media_file, _replace_media_callback)

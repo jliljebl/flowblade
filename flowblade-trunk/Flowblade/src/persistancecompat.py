@@ -90,6 +90,9 @@ def FIX_MISSING_CLIP_ATTRS(clip):
     if not hasattr(clip, "link_seq_data"):
         clip.link_seq_data = None 
 
+    if not hasattr(clip, "is_orphan"):
+        clip.is_orphan = False 
+
 def FIX_MISSING_FILTER_ATTRS(filter):
     if not hasattr(filter.info, "filter_mask_filter"):
         filter.info.filter_mask_filter = None

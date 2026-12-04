@@ -347,6 +347,14 @@ class Project:
 
         return paths_dict
 
+    def mark_clips_orphan(self, deleted_item_paths):
+        for seq in self.sequences:
+            seq.set_clips_orphan_state(deleted_item_paths, True)
+    
+    def unorphan_clips(self, added_item_paths):
+        for seq in self.sequences:
+            seq.set_clips_orphan_state(added_item_paths, False)
+ 
     def add_unnamed_bin(self):
         """
         Adds bin with default name.

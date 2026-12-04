@@ -214,6 +214,9 @@ COMPOSITOR_CLIP = (0.12, 0.12, 0.22, 0.7)
 COMPOSITOR_CLIP_AUTO_FOLLOW = (0.33, 0.05, 0.52, 0.65)
 COMPOSITOR_CLIP_SELECTED = (0.5, 0.5, 0.7, 0.8)
 
+
+ORPHAN_COLOR =  (0.78, 0.1, 0.1)
+
  # Set in load_icons_and_set_colors().
 BLANK_CLIP_COLOR_GRAD = None
 BLANK_CLIP_COLOR_GRAD_L = None
@@ -1985,6 +1988,9 @@ class TimeLineCanvas:
                     else:
                         clip_bg_col = AUDIO_CLIP_SELECTED_COLOR
                         cr.set_source_rgb(*AUDIO_CLIP_SELECTED_COLOR)
+                
+                if clip.is_orphan == True:
+                    cr.set_source_rgb(*ORPHAN_COLOR)
                 
                 # Clip bg
                 self.create_round_rect_path(cr, scale_in, y, scale_length, track_height)

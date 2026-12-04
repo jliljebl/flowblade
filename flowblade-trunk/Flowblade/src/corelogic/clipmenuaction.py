@@ -536,6 +536,11 @@ def _set_transition_length_callback(dialog, response_id, transition_data):
     else:
         dialog.destroy()
 
+def _restore_parent_media_item(data):
+    clip, track, item_id, item_data = data
+    path = clip.path
+    projectaction.open_file_names([path])
+ 
 def _mute_clip(data):
     clip, track, item_id, item_data = data
     tlineaction.do_mute_clip(clip, item_data)
@@ -1277,4 +1282,5 @@ POPUP_HANDLERS = {"set_master":syncsplitevent.init_select_master_clip,
                   "revert":_revert_to_original_clip_from_slowmo_clip,
                   "reverse":_tline_clip_reverse,
                   "set_softness":_set_wipe_softness,
-                  "set_transition_length": _set_transition_length}
+                  "set_transition_length": _set_transition_length,
+                  "restore_parent_media_item": _restore_parent_media_item}
