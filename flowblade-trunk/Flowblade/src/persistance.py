@@ -47,6 +47,7 @@ import persistancecompat
 import previewscale
 import propertyparse
 import resync
+import respaths
 import userfolders
 import utils
 
@@ -171,6 +172,9 @@ def save_project(project, file_path, changed_profile_desc=None):
             if s_media_file.is_proxy_file:
                 proxy_path_dict[s_media_file.path] = s_media_file.second_file_path
                 s_media_file.set_as_original_media_file()
+                if os.path.exists(s_media_file.path) == False:
+                    s_media_file.path = respaths.MISSING_MEDIA_IMAGE
+                    s_media_file.type == appconsts.IMAGE
 
         # Change paths when doing snapshot save. Image sequences are not 
         # md5 hashed and are saved in folders and need to be looked up by relative search
@@ -301,8 +305,15 @@ def get_p_clip(clip):
     # Do proxy mode convert if needed
     if (project_proxy_mode == appconsts.CONVERTING_TO_USE_PROXY_MEDIA or 
         project_proxy_mode == appconsts.CONVERTING_TO_USE_ORIGINAL_MEDIA):
-        try: # This fails when it is supposed to fail: for clips that have no proxy and pattern producers and blanks
-            s_clip.path = proxy_path_dict[s_clip.path] 
+        try: 
+            # This fails when it is supposed to fail: for clips that have no proxy and pattern producers and blanks
+            s_clip.path = proxy_path_dict[s_clip.path]
+            
+            if project_proxy_mode == appconsts.CONVERTING_TO_USE_ORIGINAL_MEDIA:
+                # This fails when it is supposed to fail: for clips that have no proxy and pattern producers and blanks
+                if os.path.exists(s_clip.path) == False:
+                    s_clip.path = respaths.MISSING_MEDIA_IMAGE
+                    s_clip.media_type = appconsts.IMAGE
         except:
             pass
 
