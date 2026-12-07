@@ -221,14 +221,14 @@
 
 
     <!-- Proxy encoding -->
+    <proxyencodingoption name="FFMPEG H.264 Preset Ultrafast All Intra" extension="mp4" type="av" audiodesc="mp3, 192kb/s, 48000Hz" resize="True" qgroup="not_settable" ffmpeggpuenc="libx264">>
+        <profile args="%SOURCEFILE -vf scale=%SCREEN%SIZE%TWO% -c:v libx264 -an -preset ultrafast -g 1 -crf 23 %PROXYFILE"/>
+    </proxyencodingoption>
+    <proxyencodingoption name="FFMPEG H.264 Preset Ultrafast" extension="mp4" type="av" audiodesc="mp3, 192kb/s, 48000Hz" resize="True" qgroup="not_settable" ffmpeggpuenc="libx264">>
+        <profile args="%SOURCEFILE -vf scale=%SCREEN%SIZE%TWO% -c:v libx264 -an -preset ultrafast -g 30 -crf 23 %PROXYFILE"/>
+    </proxyencodingoption>
     <proxyencodingoption name="H.264 Preset Ultrafast" extension="mp4" type="av" audiodesc="mp3, 192kb/s, 48000Hz" resize="True" qgroup="qgroup2">
         <profile args="f=mp4 acodec=libmp3lame ac=2 ab=192k ar=48000 vcodec=libx264 preset=ultrafast tune=fastdecode g=30 crf=25"/>
-    </proxyencodingoption>
-    <proxyencodingoption name="MPEG-4 Preset Ultrafast" extension="mp4" type="av" audiodesc="mp3, 192kb/s, 48000Hz" resize="True" qgroup="qgroup1">
-        <profile args="f=mp4 acodec=libmp3lame ac=2 ab=192k ar=48000 vcodec=mpeg4 preset=ultrafast"/>
-    </proxyencodingoption>
-    <proxyencodingoption name="MPEG-2 Transport Stream" extension="m2t" type="av" audiodesc="mp2, 256kb/s, 48000Hz" resize="True" qgroup="qgroup1">
-       <profile args="f=mpegts acodec=mp2 ab=256k ar=48000 vcodec=mpeg2video g=5" />
     </proxyencodingoption>
     <proxyencodingoption name="Apple ProRes 422 Proxy / .mov" extension="mov" type="av" audiodesc="pcm" resize="True" qgroup="not_settable">
         <profile args="f=mov acodec=pcm_s24le ac=2 vcodec=prores vprofile=0 vendor=ap10 pix_fmt=yuv422p10le" />
@@ -241,12 +241,17 @@
     </proxyencodingoption>
 
     <!-- Ingest encoding -->
-    <transcodeencodingoption name="H.264 Preset Ultrafast" extension="mp4" type="av" audiodesc="mp3, 192kb/s, 48000Hz" resize="True" qgroup="qgroup2">
-        <profile args="f=mp4 acodec=libmp3lame ac=2 ab=192k ar=48000 vcodec=libx264 preset=ultrafast tune=fastdecode g=30 crf=25"/>
+    <transcodeencodingoption name="H.264 High / .mp4" extension="mp4" type="av" audiodesc="aac, 48000Hz" resize="True" qgroup="not_settable">
+        <profile args="f=mp4 vcodec=libx264 preset=medium crf=18 pix_fmt=yuv420p g=30 acdoec=aac ab=192k ar=48000"/>
     </transcodeencodingoption>
-    <transcodeencodingoption name="MPEG-4 Preset Ultrafast" extension="mp4" type="av" audiodesc="mp3, 192kb/s, 48000Hz" resize="True" qgroup="qgroup1">
-        <profile args="f=mp4 acodec=libmp3lame ac=2 ab=192k ar=48000 vcodec=mpeg4 preset=ultrafast"/>
+    <transcodeencodingoption name="Apple Prores LTT / .mov" extension="mov" type="av" audiodesc="PCM, 48000Hz" resize="True" qgroup="not_settable">
+        <profile args="f=mov vcodec=prores_ks vprofile=1 pix_fmt=yuv422p10le acodec=pcm_s16le ar=48000"/>
     </transcodeencodingoption>
-
+    <transcodeencodingoption name="DNxHR HQ / .mov" extension="mov" type="av" audiodesc="PCM, 48000Hz" resize="True" qgroup="not_settable">
+        <profile args="f=mov vcodec=dnxhd vprofile=dnxhr_hq pix_fmt=yuv420p acodec=pcm_s16le ar=48000"/>
+    </transcodeencodingoption>
+    <transcodeencodingoption name="DNxHR HQX 10 bit / .mov" extension="mov" type="av" audiodesc="PCM, 48000Hz" resize="True" qgroup="not_settable">
+        <profile args="f=mov c:v=dnxhd profile:v=dnxhr_hqx pix_fmt=yuv422p10le c:a=pcm_s16le ar=48000"/>
+    </transcodeencodingoption>
 
 </renderencoding>

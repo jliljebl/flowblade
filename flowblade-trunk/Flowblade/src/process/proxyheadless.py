@@ -104,18 +104,17 @@ class ProxyClipRenderThread(threading.Thread):
                 proxy_profile = mltprofiles.get_profile(self.proxy_profile_desc)
                 proxy_profile.set_width(self.proxy_w)
                 proxy_profile.set_height(self.proxy_h)
-                print("Proxy size = ", self.proxy_w, self.proxy_h)
 
-            renderconsumer.performance_settings_enabled = False # uuh...we're obviously disabling something momentarily.
+            if self.is_transcode == True:
+                enc_opt = renderconsumer.transcode_encodings[self.enc_index]
+            else:
+                enc_opt = renderconsumer.proxy_encodings[self.enc_index]
+ 
             consumer = renderconsumer.get_render_consumer_for_encoding(
                                                         self.proxy_file_path,
                                                         proxy_profile, 
-                                                        renderconsumer.proxy_encodings[self.enc_index])
-            renderconsumer.performance_settings_enabled = True
-            
-            consumer.set("vb", str(int(self.proxy_rate)) + "k")
-            consumer.set("rescale", "nearest")
-            
+                                                        enc_opt)
+
             file_producer = mlt.Producer(proxy_profile, str(self.media_file_path))
 
             end_frame = file_producer.get_length() - 1

@@ -845,9 +845,13 @@ class ProxyRenderJobQueueObject(AbstractJobQueueObject):
         job_msg.text = _("Render Starting...")
         job_msg.status = RENDERING
         update_job_queue(job_msg)
-        
-        enc_opt = renderconsumer.proxy_encodings[self.render_data.enc_index]
+
+        if self.render_data.is_transcode == True:
+            enc_opt = renderconsumer.transcode_encodings[self.render_data.enc_index]
+        else:
+            enc_opt = renderconsumer.proxy_encodings[self.render_data.enc_index]
         args = self.render_data.get_data_as_args_tuple()
+
         if enc_opt.ffmpeggpuenc == None:
             # MLT proxy rendering
             self.is_mlt_render = True
@@ -1014,7 +1018,7 @@ class ProxyRenderJobQueueObject(AbstractJobQueueObject):
                     notify_transcoding_completed_listerner()
 
                     _transcode_multi_replace = {}
-                    #print("DO MULTI REPLACE")
+
                     gui.media_list_view.widget.queue_draw()
 
 def add_transcoding_completed_listerner(listener):

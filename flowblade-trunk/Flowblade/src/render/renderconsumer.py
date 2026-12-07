@@ -106,9 +106,6 @@ transcode_encodings = None
 
 # We pick this up on init to get alpha encoding later on request.
 _default_alpha_enc_opt = None
-        
-# This is used to turn performance settings off for proxy rendering.
-performance_settings_enabled = True
 
 # replace empty strings with None values
 def _get_attribute(node, attr_name):
