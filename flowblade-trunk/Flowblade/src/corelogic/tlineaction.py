@@ -1111,6 +1111,7 @@ def do_timeline_objects_copy(is_copy=True):
         if is_copy:
             editorstate.set_copy_paste_objects((COPY_PASTE_DATA_CLIPS, clone_clips))
         else:
+            # Is cut.
             data = {"track":track,
                     "from_index":movemodes.selected_range_in,
                     "to_index":movemodes.selected_range_out}
@@ -1123,6 +1124,13 @@ def do_timeline_objects_paste():
     track = current_sequence().get_first_active_track()
     if track == None:
         return 
+    if track.edit_freedom != appconsts.FREE:
+        # No edits on locked tracks.
+        primary_txt = _("Can't do edit on a locked track")
+        secondary_txt = _("Track ") + utils.get_track_name(track, current_sequence()) + _(" is locked. Unlock track to edit it.\n")
+        dialogutils.warning_message(primary_txt, secondary_txt, gui.editor_window.window)
+        return 
+
     paste_objs = editorstate.get_copy_paste_objects()
     if paste_objs == None:
         return 
