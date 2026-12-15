@@ -1644,7 +1644,7 @@ class MediaObjectWidget:
             self.create_round_rect_path(cr, 0, 0, w - 5, h - 5, 6.0)
             cr.fill()
 
-        if self.media_file.path == respaths.MISSING_MEDIA_IMAGE:
+        if hasattr(self.media_file, "path") and self.media_file.path == respaths.MISSING_MEDIA_IMAGE:
             self.create_round_rect_path(cr, 0, 0, w - 5, h - 5, 6.0)
             cr.set_source_rgb(0.48, +.06, 0.06)        
             cr.fill()
