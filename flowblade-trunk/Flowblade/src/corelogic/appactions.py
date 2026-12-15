@@ -190,7 +190,8 @@ def create_actions():
     _tline_widgets = keygtkactions.get_widgets_list(keygtkactions.TLINE_MONITOR_ALL)
     _tline_action_ids = ["cutatplayhead", "liftaction", "resynctrack", "syncallcompositors", \
                          "appendfrommonitor", "insertfrommonitor", "threepointoverwrite", \
-                         "rangeoverwrite", "clearfilters", "addtransition", "zoomin", "zoomout"]
+                         "rangeoverwrite", "clearfilters", "addtransition", "zoomin", "zoomout", \
+                         "spliceaction", "rippledelete", "rangedelete"]
     _tline_actions = _get_actions(_tline_action_ids)
 
     # Connect all widgets in main window to send info on focus changes.
