@@ -1,7 +1,7 @@
  <!DOCTYPE html>
 <html>
 <head>
-  <title>Preview Options</title>
+  <title>Preview Performance Options</title>
   <link rel="stylesheet" href="style.css">
 <script src="toc.js" type="text/javascript"></script>
 </head>
@@ -14,7 +14,7 @@
 
 <div id="toccontent">
 
-<div class="subject-header">Preview Options</div>
+<div class="subject-header">Preview Performance Options</div>
 
 
 <div id="toc"></div>
@@ -39,18 +39,6 @@ Compomising on image quality offers better performing playback and more filters 
 Playback performance can also be improved by emplying GPU decoding, if available in the system.
 </p>
 
-
-<h3>Preview Interpolation</h3>
-
-<p>
-Preview interpolation options:
-</p>
-<ul>
-<li> <b>Nearest Neighbour</b> - fastest, some jagged edges on image maybe visible.</li>
-<li> <b>Bilinear</b> - better image quality, no image artifacts should be visible.</li>
-<li> <b>Bilcubic</b> - best image quality, but worst performance.</li>
-</ul>
-
 <h3>Preview Scaling</h3>
 
 <p>Preview scaling is feature in which rendering output is executed at a smaller resolution then the full resolution of the Project Profile of the current Project.</p>
@@ -66,6 +54,24 @@ Preview scaling options:
 <li> <b>360p</b></li>
 </ul>
 <p>Combining preview scaling with proxy editing using proxy clips of the exact same resolution results in improved playback performace since less image scaling happends during rendering output.</p>
+
+<p>
+<div class="note">
+Setting preview scaling to <b>360p</b> is the most effective way to try to fix playback performance issues. 
+</div>
+</p>
+
+<h3>Preview Interpolation</h3>
+
+<p>
+Preview interpolation options:
+</p>
+<ul>
+<li> <b>Nearest Neighbour</b> - fastest, some jagged edges on image maybe visible.</li>
+<li> <b>Bilinear</b> - better image quality, no image artifacts should be visible.</li>
+<li> <b>Bilcubic</b> - best image quality, but worst performance.</li>
+</ul>
+
 
 
 <h3>GPU Decoding</h3>

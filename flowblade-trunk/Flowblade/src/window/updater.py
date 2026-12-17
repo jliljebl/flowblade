@@ -627,9 +627,12 @@ def update_frame_displayers(frame):
         if save_monitor_frame:
             MONITOR_MEDIA_FILE().current_frame = frame
 
-    norm_pos = frame / float(producer_length)
+    try:
+        norm_pos = frame / float(producer_length)
+    except ZeroDivisionError:
+        norm_pos = 0.0 # producers can of length 0
+        
     gui.pos_bar.set_normalized_pos(norm_pos)
-    #gui.monitor_waveform_display.set_normalized_pos(norm_pos)
 
     kftoolmode.update_clip_frame(frame)
 

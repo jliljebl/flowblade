@@ -18,35 +18,43 @@
 
 <div id="toccontent">
 
-
-<h4>Trimming Clips</h4>
-<p>
-Use <a href="edit_tools.html#multitrim">Multitrim Tool</a>.
-</p>
-
-<h4>Moving Clips</h4>
+<h3>Moving Clips</h3>
 <p>
 Use  <a href="edit_tools.html#insert">Insert Tool</a>,  <a href="edit_tools.html#overwrite">Move Tool</a> or <a href="edit_tools.html#spacer">Spacer Tool</a>.
 </p>
 
-<h4>Cutting Clips</h4>
+
+<h3>Trimming Clips</h3>
+<p>
+Use <a href="edit_tools.html#multitrim">Multitrim Tool</a>.
+</p>
+
+
+<h3>Cutting Clips</h3>
+<h4>Cut at Playhead Position</h4>
 <ol>
 <li>Select cut frame.</li>
 <ul>
-<li> Cut is always made before the currently displayed frame on all active tracks.</li>
+<li> Cut is always made before the currently displayed frame on one or more tracks.</li>
 </ul>
 <li>Cut clip.</li>
 <ul>
-<li> Press <b>Cut</b> button or press <b>X</b> on the keyboard.</li>
+<li><b>Cut Clips on all active Tracks</b> — Press <b>Cut</b> button or press <b>X</b> on the keyboard.</li>
+<li><b>Cut Clips on all Tracks</b> — Press <b>Shift + X</b> on the keyboard.</li>
+<li><b>Cut selected Clips</b> — Press <b>Z</b> on the keyboard.</li>
 </ul>
 </ol>
 
-<h4>Deleting Clips</h4>
+<h4>Cut with Cut Tool</h4>
+<p>
+Use  <a href="edit_tools.html#cuttool">Cut Tool</a>.
+</p>
 
-<p><strong>Splice Out</strong></p>
+<h3>Deleting Clips</h3>
 
-<p>Select clip(s) and press the <strong>Delete</strong> key or use the
-<strong>Splice Out</strong> button on the middle bar.</p>
+<h4>Splice Out</h4>
+
+<p>Select clip(s) and press the <strong>Delete</strong> key or use the <strong>Splice Out</strong> button or menu item.</p>
 
 <ul>
     <li>The selected clip(s) are deleted.</li>
@@ -54,9 +62,9 @@ Use  <a href="edit_tools.html#insert">Insert Tool</a>,  <a href="edit_tools.html
     to cover the empty space.</li>
 </ul>
 
-<p><strong>Lift</strong></p>
+<h4>Lift</strong></h4>
 
-<p>Select clip(s) and press the <strong>Lift</strong> button on the middle bar.</p>
+<p>Select clip(s) and press <strong>Control + Delete</strong> keys or use the <strong>Lift</strong> button or menu item.</p>
 
 <ul>
     <li>The selected clip(s) are replaced with blanks.</li>
@@ -65,10 +73,9 @@ Use  <a href="edit_tools.html#insert">Insert Tool</a>,  <a href="edit_tools.html
     in its place.</li>
 </ul>
 
-<p><strong>Ripple Delete</strong></p>
+<h4>Ripple Delete</h4>
 
-<p>Select clip(s) and press the <strong>Ripple Delete</strong> button on the
-middle bar.</p>
+<p>Select clip(s) and press <strong>Shift + Delete</strong> keys or use the <strong>Ripple Delete</strong> button or menu item.</p>
 
 <ul>
     <li>The selected clip(s) are deleted.</li>
@@ -78,10 +85,10 @@ middle bar.</p>
     the edit is not allowed.</li>
 </ul>
 
-<p><strong>Range Delete</strong></p>
+<h4>Range Delete</h4>
 
 <p>Set <strong>Mark In</strong> and <strong>Mark Out</strong> on the timeline
-and press the <strong>Range Delete</strong> button on the middle bar.</p>
+and use the <strong>Range Delete</strong> button or menu item, or press <strong>Shift + Delete</strong> keys.</p>
 
 <ul>
     <li>All clips and blanks on <strong>all tracks</strong> within the marked
@@ -90,30 +97,25 @@ and press the <strong>Range Delete</strong> button on the middle bar.</p>
     of the deleted range.</li>
 </ul>
 
-<p><strong>Fade/Transition Cover Delete</strong></p>
 
-<p>Select a single rendered fade or transition clip and press the
+<h4>Box Selection Delete</h4>
+<p>Select clips on multiple tracks.</p>
+<ul>
+    <li>Press the <strong>Delete</strong> key to do <strong>Splice Out</strong> delete on all tracks.</li>
+    <li>Press the <strong>Control + Delete</strong> keys to do <strong>Lift</strong> delete on all tracks.</li>
+</ul>
+
+<h4>Fade/Transition Cover Delete</h4>
+
+<p>Select a single Rendered Transition Clip and press the
 <strong>Delete</strong> key or button.</p>
 
 <ul>
     <li>If the clips before and after the deleted clip have frames available,
     the empty space is covered using material from the adjacent clips.</li>
     <li>If sufficient material is not available, a splice out is performed.</li>
-    <li>A preference is available to always perform a splice out when deleting
-    fades and transitions.</li>
 </ul>
 
-<div class="note">
-<p><strong>Use Keyboard Shortcuts!</strong></p>
-
-<p>It is much faster to use keyboard shortcuts than to use the buttons for
-the same operations:</p>
-
-<ul>
-    <li>Press <strong>X</strong> to cut clips.</li>
-    <li>Press <strong>Delete</strong> to splice out clips.</li>
-</ul>
-</div>
 
 </div>
 

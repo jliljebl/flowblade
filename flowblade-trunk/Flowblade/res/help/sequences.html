@@ -19,62 +19,61 @@
 <div id="toccontent">
 
 
-<p>
-A Project contains one or more <b>Sequences</b>. The term Sequence refers to the full contents of the timeline forming a program, a movie.
-</p>
+<p>A Project contains one or more <b>Sequences</b>. A Sequence represents the contents of a Timeline, forming a program or a movie.</p>
 
-<p>
-For complex projects it is sometimes best to use multiple Sequences for creating and managing different parts of the finished product.
-</p>
+<p>For complex projects, it can be useful to create multiple Sequences to manage different parts of the finished product separately.</p>
 
-<p>
 <h3>Adding Sequences</h3>
 
 <ul>
-<li> <b>Default layout:</b> Press <b>Right Mouse</b> on Sequences area and select <b>Add New Sequence</b> from popup menu.</li>
-<li> <b>Small screen layout:</b> Press <b>Right Mouse</b> in the <b>Project</b> tab <b>Sequences</b> area and select <b>Add New Sequence</b> from popup menu.</li>
-<li> Or select <b>Sequence > Add New Sequence</b> from application menu.</li>
-
+    <li><b>Default layout:</b> Press <b>Right Mouse</b> on Sequences area and select <b>Add New Sequence</b> from popup menu.</li>
+    <li><b>Small screen layout:</b> Press <b>Right Mouse</b> in the <b>Project</b> tab <b>Sequences</b> area and select <b>Add New Sequence</b> from popup menu.</li>
+    <li>Alternatively, select <b>Sequence &gt; Add New Sequence</b> from the application menu.</li>
 </ul>
-<p>When creating a new Sequence, you can choose the number of Tracks in the Sequence. This can be changed later, but the operation destroys the Undo / Redo stack and all the Timeline Clips that do not fit in the newly created version of the Sequence.</p>
-</p>
 
-<p>
+<p>When creating a new Sequence, you can choose the number of Tracks it will contain. The number of Tracks can be changed later, but doing so clears the Undo / Redo stack and deletes any Timeline Clips that do not fit in the modified Sequence.</p>
+
 <h3>Deleting Sequences</h3>
-</p>
-<ul>
-<li> <b>Default layout:</b> Press <b>Right Mouse</b> on Sequences area and select <b>Delete</b> from popup menu.</li>
-<li> <b>Small screen layout:</b> Press <b>Right Mouse</b> in the <b>Project</b> tab <b>Sequences</b> area and select <b>Delete</b> from popup menu.</li>
-<li> Or select <b>Sequence > Delete Selected Menu</b> from application menu.</li>
 
+<ul>
+    <li><b>Default layout:</b> Press <b>Right Mouse</b> on Sequences area and select <b>Delete</b> from popup menu.</li>
+    <li><b>Small screen layout:</b> Press <b>Right Mouse</b> in the <b>Project</b> tab <b>Sequences</b> area and select <b>Delete</b> from popup menu.</li>
+    <li>Alternatively, select <b>Sequence &gt; Delete Selected Sequence</b> from the application menu.</li>
 </ul>
 
 <h3>Combining Sequences</h3>
-<p>
-It is possible to import full contents of another Sequence into Sequence currently being edited.
-</p>
+
+<p>You can import the entire contents of another Sequence into the Sequence currently being edited.</p>
 
 <ol>
-<li> Select <b>Sequence > Import Another Sequence into this Sequence...</b></li>
-<li> Select Import action.</li>
-<ul>
-<li> <b>Append Sequence</b> adds imported Sequence at the end of current Sequence.</li>
-<li> <b>Insert Sequence at Playhead Position</b> creates a cut at playhead position and inserts imported Sequences at that position</li>
-</ul>
-<li> Select a Sequence to Import</li>
-<ul>
-<li> <b>Note that you obviously need at least two Sequences to exist to do any import actions.</b></li>
-</ul>
-<li> Press <b>Import</b> button to execute import.</li>
+    <li>Select <b>Sequence &gt; Import Another Sequence into this Sequence...</b></li>
+    <li>Select the desired import action.
+        <ul>
+            <li><b>Append Sequence</b> adds the imported Sequence to the end of the current Sequence.</li>
+            <li><b>Insert Sequence at Playhead Position</b> creates a cut at the current playhead position and inserts the imported Sequence there.</li>
+        </ul>
+    </li>
+    <li>Select a Sequence to Import.
+        <ul>
+            <li>At least two Sequences must exist in the Project for this operation to be available.</li>
+        </ul>
+    </li>
+    <li>Press the <b>Import</b> button to perform the operation.</li>
 </ol>
 
-<h3>Splitting part of Sequence to new Sequence</h3>
+<h3>Splitting a Sequence</h3>
 
 <ol>
-<li> Select <b>Sequence > Split to new Sequence at Playhead position</b>.</li>
-<li> After confirmation dialog the a new Sequence with contents of source Sequence after playhead position will be created and made active.</li>
+    <li>Select <b>Sequence &gt; Split to New Sequence at Playhead Position</b>.</li>
+    <li>After confirming the operation, a new Sequence containing the contents of the source Sequence after the playhead position is created and made active.</li>
 </ol>
 
+<h3>Duplicating Sequences</h3>
+
+<ol>
+    <li>Select <b>Sequence &gt; Duplicate Sequence</b> from the application menu.</li>
+</ol>
+ 
 </div>
 
 </div>

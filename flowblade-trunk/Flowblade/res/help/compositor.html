@@ -16,10 +16,6 @@
 
 <div class="subject-header">Creating Composited Images</div>
 
-<p>
-Flowblade Movie Editor uses Compositors to mix images from two different tracks.
-</p>
-
 <div id="toc"></div>
 
 
@@ -29,8 +25,96 @@ Flowblade Movie Editor uses Compositors to mix images from two different tracks.
 This chapter is about the default compositing workflow. See chapter <b>Compositing Modes</b> for info on options.
 </p>
 
-<h3>Workflow</h3>
-<h4>Creating layered compositions</h4>
+
+
+<h3>Dissolves</h3>
+<h4>Dissolves using Filters</h4>
+<ul>
+<li> Add Clips on Timeline on two different tracks.</li>
+<li> Add either a <b>Fade In</b>, <b>Fade Out</b> or <b>Fade In/Fade Out</b> filter to the Clip on the upper track to create dissolves with the Clip on the lower track.</li>
+<li> Filters are in <b>Fade</b> filter category.</li>
+</ul>
+
+<h4>Dissolves using Rendered Transitions</h4>
+
+
+<ul>
+<li> Adding Dissolve using button or menu item.</li>
+<ol>
+<li> Select two Clips on the same track.</li>
+<li> Use <b>Add Rendered Transition</b> button or menu item.</li>
+<li> Give length of rendered transition and press <b>Render</b> button.</li>
+</ol>
+<li> Adding Dissolve by dragging from Transitions Panel.</li>
+<ol>
+<li> Select Dissolve in dop down menu in Transitions Panel.</li>
+<li> Drag Dissolve item from panel and release on top of a cut between two clips. A red overlay will appear showing the dissolve clip to be created at current mouse position.</li>
+<li> A dissolve of default length will be rendered.</li>
+</ol>
+<li> Change Dissolve length using context menu.</li>
+<ol>
+<li> Open context menu by clicking <b>Right Mouse</b> on Rendered Transition Clip.</li>
+<li> Select  <b>Set Transition Length</b>. A dialog window opens.</li>
+<li> Input length and press <b>Set</b>.</li>
+</ol>
+<li> Change Dissolve length using mouse drag.</li>
+<ol>
+<li> Drag end of Rendered Transition Clip to change its length.</li>
+<li> Drag range is constrained by the available handles in the dissolve source Clips.</li>
+</ol>
+</ul>
+
+<h3>Blends</h3>
+<ul>
+<li> Add Clips on Timeline on different tracks.</li>
+<li> Add <b>Blend</b> filter to Clip on the upper track to control blend mode used when compositing image on top of the Clip on the lower track.</li>
+<li> <b>Blend</b> filters are in <b>Blend</b> filter category.</li>
+</ul>
+
+<h3>Wipes</h3>
+<h4>Wipes using Filters</h4>
+<ul>
+<li> Add Clips on Timeline on different tracks.</li>
+<li> Add <b>Wipe</b> filters to the top Clip to create wipe transitions.</li>
+<li> Use keyframes to control wipe length.</li>
+<li> <b>Wipe</b> filters are in <b>Blend</b> filter category.</li>
+</ul>
+
+<h4>Wipes using Rendered Transitions</h4>
+<ul>
+<li> Adding Wipe using button or menu item.</li>
+<ol>
+<li> Select two Clips on the same track.</li>
+<li> Use <b>Add Rendered Transition</b> button or menu item.</li>
+<li> Give length of rendered transition and and select wipe pattern and softhess.</li>
+<li> Press <b>Render</b> button.</li>
+</ol>
+<li> Adding Wipe by dragging from Transitions Panel.</li>
+<ol>
+<li> Select a wipe category in drop down menu in Transitions Panel.</li>
+<li> Drag a wipe pattern item from panel and release on top of a cut between two clips. A red overlay will appear showing the Rendered Transition Clip to be created at current mouse position.</li>
+<li> A wipe of default length and softness will be rendered.</li>
+</ol>
+<li> Change Wipe length using context menu.</li>
+<ol>
+<li> Open context menu by clicking <b>Right Mouse</b> on the Rendered Transition Clip.</li>
+<li> Select  <b>Set Transition Length</b>. A dialog window opens.</li>
+<li> Input length and press <b>Set</b>.</li>
+</ol>
+<li> Change Wipe length using mouse drag.</li>
+<ol>
+<li> Drag end of Rendered Transition Clip to change its length.</li>
+<li> Drag range is constrained by the available handles in the wipe source Clips.</li>
+</ol>
+<li> Change Wipe softness using context menu.</li>
+<ol>
+<li> Open context menu by clicking <b>Right Mouse</b> on the Rendered Transition Clip.</li>
+<li> Select  <b>Set Wipe Softness</b>. A dialog window opens.</li>
+<li> Input softness value and press <b>Set</b>.</li>
+</ol>
+</ul>
+
+<h3>Creating layered compositions</h3>
 
 <ul>
 <li> Add Clips on Timeline on different tracks.</li>
@@ -39,47 +123,17 @@ This chapter is about the default compositing workflow. See chapter <b>Compositi
 <li> Use Filters to create Dissolves, Wipes, Blends and affine transforms.</li>
 </ul>
 
-<h4>Dissolves</h4>
+<h3>Alpha channel manipulation: Keys, Rotomasks etc.</h3>
 <ul>
 <li> Add Clips on Timeline on different tracks.</li>
-<li> Add <b>Fade In</b> or <b>Fade Out</b> Filters to Clip on the upper track to create Dissolves with Clip on the lower track.</li>
-<li> <b>Fade In</b> and <b>Fade Out</b> Filters are in <b>Fade</b> Filter category.</li>
+<li> Use appropriate filters in <b>Alpha</b> filter category to create more complex compositing operations such as color keys, shaped masks or animated masks.</li>
 </ul>
 
-<h4>Dissolves - Rendered Transition</h4>
-
-<ul>
-<li> Select two Clips on the same track.</li>
-<li> Press <b>Add Rendered Transition</b> button in middlebar.</li>
-<li> Give length of rendered transition and press <b>Render</b> button.</li>
-</ul>
-
-<h4>Blends</h4>
+<h3>Transforms</h3>
 <ul>
 <li> Add Clips on Timeline on different tracks.</li>
-<li> Add <b>Blend</b> Filter to Clip on the upper track to control blend mode used when compositing image on top of the Clip on the lower track.</li>
-<li> <b>Blend</b> Filters can be combined with other Filters to create compositions as wished.</li>
-<li> <b>Blend</b> Filters are in <b>Blend</b> Filter category.</li>
-</ul>
-
-<h4>Wipes</h4>
-<ul>
-<li> Add Clips on Timeline on different tracks.</li>
-<li> Add <b>Wipe</b> Filters to the top Clip to create wipe transitions.</li>
-<li> <b>Wipe</b> Filters are in <b>Blend</b> Filter category.</li>
-</ul>
-
-<h4>Alpha channel manipulation: Keys, Rotomasks etc.</h4>
-<ul>
-<li> Add Clips on Timeline on different tracks.</li>
-<li> Use appropriate Filters in <b>Alpha</b> Filter category to create more complex compositing operations such as color keys, shaped masks or animated masks.</li>
-</ul>
-
-<h4>Transforms</h4>
-<ul>
-<li> Add Clips on Timeline on different tracks.</li>
-<li> Add <b>Position Scale</b> or <b>Position Scale Rotation</b> Filters to the top Clip to move, rotate and scale image before it is composited on lower track.</li>
-<li> These Filters are in <b>Transform</b> Filter category.</li>
+<li> Add <b>Position Scale</b> or <b>Position Scale Rotation</b> filters to the top Clip to move, rotate and scale image before it is composited on lower track.</li>
+<li> These Filters are in <b>Transform</b> filter category.</li>
 </ul>
 
 
