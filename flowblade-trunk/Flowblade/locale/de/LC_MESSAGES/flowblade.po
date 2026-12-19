@@ -7559,7 +7559,7 @@ msgid " items with path: "
 msgstr " Elemente mit Pfad: "
 
 #: tools/batchrendering.py:971 tools/batchrendering.py:1603
-#, python-format
+#, no-python-format
 msgid "Warning! Estimated render size exeeds 60% of available disk space!"
 msgstr ""
 
@@ -8291,7 +8291,7 @@ msgid "Rendering video, "
 msgstr "Rendere Video,  "
 
 #: tools/gmic.py:1256 tools/scripttool.py:1523
-#, python-format
+#, no-python-format
 msgid "% done"
 msgstr "% fertig"
 

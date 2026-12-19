@@ -985,6 +985,7 @@ class BatchRenderWindow:
                 self.file_est.set_text(" " + str(est_size_mb) + " MB / " + str(est_free_mb) + " MB")
                 
                 if est_file_size > 0.6 * self.free_disk:
+                    # xgettext:no-python-format
                     self.size_warning.set_text(_("Warning! Estimated render size exeeds 60% of available disk space!"))
             else:
                 self.file_est.set_text(" " + _("N/A") + " / " + str(est_free_mb) + " MB")
@@ -1634,6 +1635,7 @@ class SingleRenderWindow:
                 self.file_est.set_text(" " + str(est_size_mb) + " MB / " + str(est_free_mb) + " MB")
                 
                 if est_file_size > 0.6 * self.free_disk:
+                    # xgettext:no-python-format
                     self.size_warning.set_text(_("Warning! Estimated render size exeeds 60% of available disk space!"))
             else:
                 self.file_est.set_text(" " + _("N/A") + " / " + str(est_free_mb) + " MB")

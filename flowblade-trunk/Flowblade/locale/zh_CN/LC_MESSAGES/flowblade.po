@@ -7478,7 +7478,7 @@ msgid " items with path: "
 msgstr " 带路径的条目: "
 
 #: tools/batchrendering.py:971 tools/batchrendering.py:1603
-#, python-format
+#, no-python-format
 msgid "Warning! Estimated render size exeeds 60% of available disk space!"
 msgstr ""
 
@@ -8195,7 +8195,7 @@ msgid "Rendering video, "
 msgstr "渲染视频中， "
 
 #: tools/gmic.py:1256 tools/scripttool.py:1523
-#, python-format
+#, no-python-format
 msgid "% done"
 msgstr "%完成"
 
