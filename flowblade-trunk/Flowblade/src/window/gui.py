@@ -249,7 +249,7 @@ def timeline_has_focus():
         if editor_window.tool_selector.widget.is_focus():
             return True
     except:
-        pass # Tested widget can be None
+        pass # Tested widget can be None.
            
     if(tline_canvas.widget.is_focus()
        or tline_column.widget.is_focus()
