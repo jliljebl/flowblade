@@ -609,7 +609,7 @@ class EditorWindow:
         info_h.pack_start(self.tline_info, False, False, 0)
         info_h.pack_start(Gtk.Label(), True, True, 0)
 
-        size_x = tlinewidgets.COLUMN_WIDTH - 22 - 22 - 22 - 22
+        size_x = tlinewidgets.COLUMN_WIDTH - 22 - 22 - 22 - 22 - 2
         size_y = tlinewidgets.SCALE_HEIGHT
 
         info_h.set_size_request(size_x, size_y)
@@ -617,6 +617,7 @@ class EditorWindow:
         marker_surface =  guiutils.get_cairo_image("marker")
         markers_launcher =  guicomponents.PressLaunchPopover(tlineaction.marker_menu_lauch_pressed, marker_surface, 22, 22)
         markers_launcher.widget.set_tooltip_markup(_("Timeline Markers"))
+        markers_launcher.widget.set_margin_right(2)
 
         tracks_launcher_surface = guiutils.get_cairo_image("track_menu_launch")
         tracks_launcher = guicomponents.PressLaunchPopover(trackaction.all_tracks_menu_launch_pressed, tracks_launcher_surface, 22, 22)
