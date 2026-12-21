@@ -1522,7 +1522,9 @@ class FluxityPluginRenderer(threading.Thread):
                     return
                   
                 fraction = self.render_player.get_render_fraction()
-                update_info = _("Rendering video, ") + str(int(fraction * 100)) + _("% done")
+                # xgettext:no-python-format
+                done_str = _("% done")
+                update_info = _("Rendering video, ") + str(int(fraction * 100)) + done_str
 
                 GLib.idle_add(self.show_progress, "<small>" + update_info + "</small>", fraction, False)
                 
