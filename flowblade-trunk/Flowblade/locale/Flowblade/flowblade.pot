@@ -7465,8 +7465,9 @@ msgstr ""
 msgid "Recreate Icon"
 msgstr ""
 
-#: window/guipopover.py:825 window/guipopover.py:1123
-msgid "Render Slow/Fast Motion File"
+#: tools/batchrendering.py:971 tools/batchrendering.py:1603
+#, no-python-format
+msgid "Warning! Estimated render size exeeds 60% of available disk space!"
 msgstr ""
 
 #: window/guipopover.py:826
@@ -8132,8 +8133,9 @@ msgstr ""
 msgid "Load Generator Script..."
 msgstr ""
 
-#: window/menubar.py:428 window/panels.py:108
-msgid "Bins"
+#: tools/gmic.py:1256 tools/scripttool.py:1523
+#, no-python-format
+msgid "% done"
 msgstr ""
 
 #: window/menubar.py:443 window/shortcuts.py:485

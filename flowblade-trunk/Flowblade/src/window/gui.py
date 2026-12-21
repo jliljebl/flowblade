@@ -244,9 +244,15 @@ def get_wipe_icons():
     return icons
 
 def timeline_has_focus():
+    
+    try:
+        if editor_window.tool_selector.widget.is_focus():
+            return True
+    except:
+        pass # Tested widget can be None.
+           
     if(tline_canvas.widget.is_focus()
        or tline_column.widget.is_focus()
-       or editor_window.tool_selector.widget.is_focus()
        or (pos_bar.widget.is_focus() and timeline_visible())
        or tline_scale.widget.is_focus()
        or databridge.glass_buttons_default_focus_group_has_focus()):
