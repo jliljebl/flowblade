@@ -245,7 +245,7 @@ class ScrollBlocksGenerator:
             self.add_credit_block()
             # Init next credit block
             credit_title = self.get_line_contents_str(line)
-            self.current_credit_block_data = CreridBlockData(credit_title)
+            self.current_credit_block_data = CredidBlockData(credit_title)
             self.state = STATE_WAITING_NEXT_NAME
         
     def do_name_line(self, line):
