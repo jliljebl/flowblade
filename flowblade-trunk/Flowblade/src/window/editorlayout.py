@@ -480,7 +480,7 @@ def get_panel_positions_menu_item(panel_positions_menu):
     # Media Panel - we're forcing a position for this on two window mode for the time being.
     if editorpersistance.prefs.global_layout == appconsts.SINGLE_WINDOW:
         media_panel_menu_item = Gio.Menu()
-        panels_section.append_submenu(("Media Panel"), media_panel_menu_item)
+        panels_section.append_submenu(_("Media Panel"), media_panel_menu_item)
         _get_position_selection_menu(media_panel_menu_item, appconsts.PANEL_MEDIA, "mediapanelpos")
 
     # Range Log Panel

@@ -7173,7 +7173,7 @@ msgid " items with path: "
 msgstr " objekt med sökvägen: "
 
 #: tools/batchrendering.py:971 tools/batchrendering.py:1603
-#, python-format
+#, no-python-format
 msgid "Warning! Estimated render size exeeds 60% of available disk space!"
 msgstr "Varning! Den beräknade renderingsstorleken överstiger 60% of tillgängligt diskutrymme!"
 
@@ -7893,7 +7893,7 @@ msgid "Rendering video, "
 msgstr "Renderar video, "
 
 #: tools/gmic.py:1256 tools/scripttool.py:1523
-#, python-format
+#, no-python-format
 msgid "% done"
 msgstr "% d klart"
 

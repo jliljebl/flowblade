@@ -985,6 +985,7 @@ class BatchRenderWindow:
                 self.file_est.set_text(" " + str(est_size_mb) + " MB / " + str(est_free_mb) + " MB")
                 
                 if est_file_size > 0.6 * self.free_disk:
+                    # xgettext:no-python-format
                     self.size_warning.set_text(_("Warning! Estimated render size exeeds 60% of available disk space!"))
             else:
                 self.file_est.set_text(" " + _("N/A") + " / " + str(est_free_mb) + " MB")
@@ -1149,7 +1150,7 @@ def run_save_project_as_dialog(render_item):
                                    (_("Cancel"), Gtk.ResponseType.REJECT,
                                     _("Save"), Gtk.ResponseType.ACCEPT), None)
     dialog.set_action(Gtk.FileChooserAction.SAVE)
-    project_name = project_name.rstrip(".flb")
+    project_name = project_name.replace(".flb", "")
     dialog.set_current_name(project_name + "_FROM_BATCH.flb")
     dialog.set_do_overwrite_confirmation(True)
     dialog.connect('response', _save_render_callback, render_item)
@@ -1634,6 +1635,7 @@ class SingleRenderWindow:
                 self.file_est.set_text(" " + str(est_size_mb) + " MB / " + str(est_free_mb) + " MB")
                 
                 if est_file_size > 0.6 * self.free_disk:
+                    # xgettext:no-python-format
                     self.size_warning.set_text(_("Warning! Estimated render size exeeds 60% of available disk space!"))
             else:
                 self.file_est.set_text(" " + _("N/A") + " / " + str(est_free_mb) + " MB")

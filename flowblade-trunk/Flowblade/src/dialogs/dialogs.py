@@ -148,7 +148,7 @@ def _create_data_store_callback(dialog, response, widgets):
     projectdatavaultgui.fill_vaults_combo(vaults_combo, len(vaults_obj.user_vaults_data))
 
 def change_profile_project_dialog(project, callback):
-    project_name = project.name.rstrip(".flb")
+    project_name = project.name.replace(".flb", "")
     default_profile = mltprofiles.get_default_profile()
 
     dialog = Gtk.Dialog(_("Change Project Profile"), None,
@@ -512,7 +512,7 @@ def _export_file_name_dialog(callback, project_name, dialog_title):
                                    (_("Cancel"), Gtk.ResponseType.CANCEL,
                                    _("Export"), Gtk.ResponseType.ACCEPT))
     dialog.set_action(Gtk.FileChooserAction.SAVE)
-    project_name = project_name.strip(".flb")
+    project_name = project_name.replace(".flb", "")
     dialog.set_current_name(project_name + ".xml")
     dialog.set_do_overwrite_confirmation(True)
 
@@ -1583,7 +1583,7 @@ def export_edl_dialog(callback, parent_window, project_name):
                                    (_("Cancel"), Gtk.ResponseType.CANCEL,
                                    _("Export"), Gtk.ResponseType.ACCEPT))
     dialog.set_action(Gtk.FileChooserAction.SAVE)
-    project_name = project_name.rstrip(".flb")
+    project_name = project_name.replace(".flb", "")
     dialog.set_current_name(project_name + ".edl")
     dialog.set_do_overwrite_confirmation(True)
 
