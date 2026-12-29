@@ -202,18 +202,15 @@ def _add_transition_dialog_callback(dialog, response_id, selection_widgets, tran
             return
 
         # Get input data
-        type_combo, length_entry, enc_combo, quality_combo, wipe_luma_combo_box, wipe_softness_spin, encodings = selection_widgets
+        type_combo, length_entry, enc_combo,  wipe_luma_combo_box, wipe_softness_spin, encodings = selection_widgets
         transition_type_selection_index = type_combo.get_active()
 
-        quality_option_index = quality_combo.get_active()
         
         # 'encodings' is subset of 'renderconsumer.encoding_options' because libx264 was always buggy for this 
         # use. We find out right 'renderconsumer.encoding_options' index for rendering.
-        selected_encoding_option_index = enc_combo.get_active()
-        enc = encodings[selected_encoding_option_index]
-        encoding_option_index = renderconsumer.encoding_options.index(enc)
+        encoding_option_index = enc_combo.get_active()
         
-        extension_text = "." + renderconsumer.encoding_options[encoding_option_index].extension
+        extension_text = "." + renderconsumer.transcode_encodings[encoding_option_index].extension
         sorted_wipe_luma_index = wipe_luma_combo_box.get_active()
         softness = wipe_softness_spin.get_value()
     
@@ -245,12 +242,11 @@ def _add_transition_dialog_callback(dialog, response_id, selection_widgets, tran
                 encodings.append(encoding)
 
         try:
-            encoding_option_index, quality_option_index = PROJECT().get_project_property(appconsts.P_PROP_TRANSITION_ENCODING)
+            encoding_option_index = PROJECT().get_project_property(appconsts.P_PROP_TRANSITION_ENCODING)
         except:
-            encoding_option_index = 0
-            quality_option_index = 0
+            encoding_option_index = 0 # Can fail because encoding changed before 2.26
 
-        extension_text = "." + renderconsumer.encoding_options[encoding_option_index].extension
+        extension_text = "." + renderconsumer.transcode_encodings[encoding_option_index].extension
 
         from_clip_index = transition_data["dnd_from_clip_index"] 
         softness = 0.0
@@ -283,7 +279,7 @@ def _add_transition_dialog_callback(dialog, response_id, selection_widgets, tran
     movemodes.clear_selected_clips()
 
     # Save encoding
-    PROJECT().set_project_property(appconsts.P_PROP_TRANSITION_ENCODING, (encoding_option_index, quality_option_index))
+    PROJECT().set_project_property(appconsts.P_PROP_TRANSITION_ENCODING, encoding_option_index)
 
     producer_tractor = mlttransitions.get_rendered_transition_tractor(  editorstate.current_sequence(),
                                                                         from_clip,
@@ -318,7 +314,6 @@ def _add_transition_dialog_callback(dialog, response_id, selection_widgets, tran
 
     render.render_single_track_transition_clip( producer_tractor,
                                                 encoding_option_index,
-                                                quality_option_index, 
                                                 str(extension_text), 
                                                 _transition_render_complete,
                                                 window_text)

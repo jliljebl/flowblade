@@ -33,6 +33,7 @@ import gui
 import guicomponents
 import guiutils
 import editorstate
+import miscdataobjects
 import mltfilters
 import mlttransitions
 import renderconsumer
@@ -367,12 +368,12 @@ def get_transition_panel(trans_data):
     # Encoding widgets
     encodings, encodings_cb = _get_encodings_widget_and_list()
 
-    quality_cb = Gtk.ComboBoxText()
-    transition_widgets = (encodings_cb, encodings, quality_cb)
-    encodings_cb.connect("changed", 
-                              lambda w,e: _transition_encoding_changed(transition_widgets), 
-                              None)
-    _fill_transition_quality_combo_box(transition_widgets, 10)
+    #quality_cb = Gtk.ComboBoxText()
+    transition_widgets = (encodings_cb, encodings)
+    #encodings_cb.connect("changed", 
+    #                          lambda w,e: _transition_encoding_changed(transition_widgets), 
+    #                          None)
+    #_fill_transition_quality_combo_box(transition_widgets, 10)
     
     _set_saved_encoding(transition_widgets)
     
@@ -391,7 +392,7 @@ def get_transition_panel(trans_data):
     
     enconding_vbox = Gtk.VBox(False, 2)
     enconding_vbox.pack_start(encodings_cb, False, False, 0)
-    enconding_vbox.pack_start(quality_cb, False, False, 0)
+    #enconding_vbox.pack_start(quality_cb, False, False, 0)
     
     vbox = Gtk.VBox(False, 2)
     vbox.pack_start(get_named_frame(_("Transition Options"),  edit_vbox), True, True, 0)
@@ -400,7 +401,7 @@ def get_transition_panel(trans_data):
 
     alignment = guiutils.set_margins(vbox, 12, 24, 12, 12)
 
-    return (alignment, type_combo_box, length_entry, encodings_cb, quality_cb, wipe_luma_combo_box, wipe_softness_spin, encodings)
+    return (alignment, type_combo_box, length_entry, encodings_cb, wipe_luma_combo_box, wipe_softness_spin, encodings)
 
 def _get_encodings_widget_and_list():
     # We have an unexplained issue with rendering using libx264 vcodec
@@ -409,10 +410,9 @@ def _get_encodings_widget_and_list():
         
     encodings_cb = Gtk.ComboBoxText()
     encodings = []
-    for encoding in renderconsumer.encoding_options:
-        if encoding.vcodec != "libx264":
-            encodings_cb.append_text(encoding.name)
-            encodings.append(encoding)
+    for encoding in renderconsumer.transcode_encodings:
+        encodings_cb.append_text(encoding.name)
+        encodings.append(encoding)
     encodings_cb.set_active(0)
     return (encodings, encodings_cb)
 
@@ -425,12 +425,11 @@ def get_transition_re_render_panel(trans_data):
     # Encoding widgets
     encodings, encodings_cb = _get_encodings_widget_and_list()
 
-    quality_cb = Gtk.ComboBoxText()
-    transition_widgets = (encodings_cb, encodings, quality_cb)
-    encodings_cb.connect("changed", 
-                              lambda w,e: _transition_encoding_changed(transition_widgets), 
-                              None)
-    _fill_transition_quality_combo_box(transition_widgets, 10)
+    #quality_cb = Gtk.ComboBoxText()
+    #transition_widgets = (encodings_cb, encodings, quality_cb)
+    #encodings_cb.connect("changed", 
+    ##                          None)
+    #_fill_transition_quality_combo_box(transition_widgets, 10)
     
     _set_saved_encoding(transition_widgets)
 
@@ -451,12 +450,12 @@ def get_transition_re_render_panel(trans_data):
     return (alignment, encodings_cb, quality_cb, encodings)
 
 def get_re_render_all_panel(rerender_list, unrenderable):
-    rerendercount_label = Gtk.Label(label=_("Transitions / Fades to be rerendered:"))
+    rerendercount_label = Gtk.Label(label=_("Transitions to be rerendered:"))
     rerendercount_value = Gtk.Label(label=str(len(rerender_list)))
     rerendercount_row = get_two_column_box(rerendercount_label, rerendercount_value)
     
     if unrenderable > 0:
-        unrenderable_info = _("There are ") + str(unrenderable) + _(" Transitions / Fades that cannot be rerendered, either because they are\ncreated with Flowblade version <=1.14 or the source clips are no longer on timeline.")
+        unrenderable_info = _("There are ") + str(unrenderable) + _(" Transitions that cannot be rerendered, either because they are\ncreated with Flowblade version <=1.14 or the source clips are no longer on timeline.")
         unrenderable_info_label = Gtk.Label(label=unrenderable_info)
         
     info_vbox = Gtk.VBox(False, 2)
@@ -489,52 +488,58 @@ def get_re_render_all_panel(rerender_list, unrenderable):
     alignment.set_size_request(450, 120)
     
     return (alignment, encodings_cb, quality_cb, encodings)
-    
+
+"""    
 def _transition_encoding_changed(widgets):
-    _fill_transition_quality_combo_box(widgets)
+    #_fill_transition_quality_combo_box(widgets)
+ 
  
 def _fill_transition_quality_combo_box(widgets, quality_index=-1):
     # TODO: This not woeking correctly, there is somehight wrong with whole encoding with transitions.
-    #print("hhhhhhhhhhhhhhhhhhhhhh")
+
     encodings_cb, encodings, quality_cb = widgets
-    sel_enc_index = encodings_cb.get_active()
+    
+    # Init encodings data if needed. TODO: refactor this into miscdataobjects
+    if editorstate.PROJECT().ingest_data == None:
+        editorstate.PROJECT().ingest_data = miscdataobjects.IngestTranscodeData()
+    if editorstate.PROJECT().ingest_data.get_encoding() == miscdataobjects.TRANSCODE_ENCODING_NOT_SET:
+        # Environment has changed and ingest encodigns are now available.
+        editorstate.PROJECT().ingest_data.set_default_encoding(0)
+
+    sel_enc_index = editorstate.PROJECT().ingest_data.get_encoding()
+    print(sel_enc_index)
     sel_enc = encodings[sel_enc_index]
+    print(sel_enc)
     enc_index = renderconsumer.encoding_options.index(sel_enc)
     encoding = renderconsumer.encoding_options[enc_index]
     
     #print("encoding.quality_default_index, quality_index", encoding.quality_default_index, quality_index)
         
-    quality_cb.get_model().clear()
-    for quality_option in encoding.quality_options:
-        quality_cb.append_text(quality_option.name)
+    #quality_cb.get_model().clear()
+    #for quality_option in encoding.quality_options:
+    #    quality_cb.append_text(quality_option.name)
 
-    if quality_index == -1:
+    #if quality_index == -1:
 
-        if encoding.quality_default_index != None:
-            quality_cb.set_active(encoding.quality_default_index)
-        else:
-            #print("asdasdasdasd")
-            quality_cb.set_active(0)
-    else:
+    #    if encoding.quality_default_index != None:
+    #        quality_cb.set_active(encoding.quality_default_index)
+    #    else:
+    #        #print("asdasdasdasd")
+    #        quality_cb.set_active(0)
+    #else:
         #print("adasd")
-        quality_cb.set_active(quality_index)
-            
+    #    quality_cb.set_active(quality_index)
+"""
+
 def _set_saved_encoding(transition_widgets):
     saved_encoding = editorstate.PROJECT().get_project_property(appconsts.P_PROP_TRANSITION_ENCODING)
-    if saved_encoding != None:
-        encodings_cb, encodings, quality_cb = transition_widgets
-        enc_index, quality_index = saved_encoding
-        # enc index is for all available renderencodings in renderconsumer,
-        # combobox only displays subset (because of h264 audio bug) and we need find out 
-        # index for it from encdoings list that holds the same subset.
-        encoding = renderconsumer.encoding_options[enc_index]
-        try:
-            selected_encoding_option_index = encodings.index(encoding)
-        except:
-            selected_encoding_option_index = 0
-        encodings_cb.set_active(selected_encoding_option_index)
-        quality_cb.set_active(quality_index)
-    
+    # We changed transition encodings for 2.26 and value is now intger index of renderconsumer.transcode_encodings list.
+    if isinstance(saved_encoding, tuple) or saved_encoding == None:
+         editorstate.PROJECT().set_project_property(appconsts.P_PROP_TRANSITION_ENCODING, 0)
+         
+    encodings_cb, encodings  = transition_widgets
+    encodings_cb.set_active(editorstate.PROJECT().get_project_property(appconsts.P_PROP_TRANSITION_ENCODING))
+
 def _transition_type_changed(transition_type_widgets):
     type_combo_box, wipe_luma_combo_box, wipe_label,  wipe_softness_spin, wipe_softhess_label = transition_type_widgets
     if type_combo_box.get_active() == 0:

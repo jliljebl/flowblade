@@ -722,7 +722,7 @@ def _REVERSE_render_stop(dialog, response_id):
     dialogutils.delay_destroy_window(dialog, 1.6)
     
 # ----------------------------------------------------------------------- single track transition render 
-def render_single_track_transition_clip(transition_producer, encoding_option_index, quality_option_index, file_ext, transition_render_complete_cb, window_text):
+def render_single_track_transition_clip(transition_producer, encoding_option_index, file_ext, transition_render_complete_cb, window_text):
     # Set render complete callback to available render stop callback using global variable
     global transition_render_done_callback
     transition_render_done_callback = transition_render_complete_cb
@@ -736,12 +736,13 @@ def render_single_track_transition_clip(transition_producer, encoding_option_ind
     write_file = folder + file_name + file_ext
 
     # Render consumer
-    consumer = renderconsumer.get_render_consumer_for_encoding_and_quality(write_file, profile, encoding_option_index, quality_option_index)
-    
+    enc_opt = renderconsumer.transcode_encodings[encoding_option_index]
+    consumer = renderconsumer.get_render_consumer_for_encoding(write_file, profile, enc_opt)
+
     # start and end frames
     start_frame = 0
     end_frame = transition_producer.get_length() - 1
-        
+
     # Launch render
     # TODO: fix naming, this isn't motion renderer
     global motion_renderer, motion_progress_update
