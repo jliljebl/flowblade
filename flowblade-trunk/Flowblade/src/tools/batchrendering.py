@@ -1150,7 +1150,7 @@ def run_save_project_as_dialog(render_item):
                                    (_("Cancel"), Gtk.ResponseType.REJECT,
                                     _("Save"), Gtk.ResponseType.ACCEPT), None)
     dialog.set_action(Gtk.FileChooserAction.SAVE)
-    project_name = project_name.rstrip(".flb")
+    project_name = project_name.replace(".flb", "")
     dialog.set_current_name(project_name + "_FROM_BATCH.flb")
     dialog.set_do_overwrite_confirmation(True)
     dialog.connect('response', _save_render_callback, render_item)

@@ -456,7 +456,7 @@ def export_screenshot_dialog(callback, frame, parent_window, project_name):
     frame_frame = guiutils.get_named_frame_with_vbox(None, [_screenshot_img])
     
     INPUT_LABELS_WITDH = 320
-    project_name = project_name.strip(".flb")
+    project_name = project_name.replace(".flb", "")
 
     file_name = Gtk.Entry()
     file_name.set_text(project_name)
