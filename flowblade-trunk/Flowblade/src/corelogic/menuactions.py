@@ -19,7 +19,7 @@
 """
 
 """
-This module handles the less central actions inited by user from menu.
+This module handles some actions inited by user from application menu.
 """
 
 

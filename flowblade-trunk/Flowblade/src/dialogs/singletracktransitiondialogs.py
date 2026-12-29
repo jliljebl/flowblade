@@ -90,9 +90,6 @@ def show_no_handles_dialog(from_req, from_handle, to_req, to_handle, length):
         row7 = guiutils.get_left_justified_box([label5])
         rows.append(row7)
     
-    label = Gtk.Label(label=_("Activating 'Steal frames from clips if needed' checkbox can help too."))
-    row = guiutils.get_left_justified_box([label])
-    row.set_margin_top(24)
     rows.append(row)
 
     dialogutils.warning_message_with_panels(_("More media overlap needed to create transition!"), 
