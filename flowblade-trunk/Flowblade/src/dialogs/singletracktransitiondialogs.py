@@ -150,19 +150,17 @@ class ReRenderderAllWindow:
         
         # Get render data
         clip, track = self.rerender_list[self.current_item]
-        encoding_option_index, quality_option_index, file_ext = self.encoding_selections 
+        encoding_option_index, file_ext = self.encoding_selections 
+        enc_opt = renderconsumer.transcode_encodings[encoding_option_index]
 
-        # Dreate render consumer
+        # Create render consumer
         profile = PROJECT().profile
         folder = userfolders.get_render_dir()
         file_name = hashlib.md5(str(os.urandom(32)).encode('utf-8')).hexdigest()
         self.write_file = folder + file_name + file_ext
-        consumer = renderconsumer.get_render_consumer_for_encoding_and_quality(self.write_file, profile, encoding_option_index, quality_option_index)
-        
-        if clip.rendered_type > appconsts.RENDERED_COLOR_DIP:
-            self._render_fade(clip, track, consumer, self.write_file)
-        else:
-            self._render_transition(clip, track, consumer, self.write_file)
+        consumer = renderconsumer.get_render_consumer_for_encoding(self.write_file, profile, enc_opt)
+    
+        self._render_transition(clip, track, consumer, self.write_file)
 
     def _render_transition(self, clip, track, consumer, write_file):
         try:

@@ -375,18 +375,13 @@ def _transition_RE_render_dialog_callback(dialog, response_id, selection_widgets
         dialog.destroy()
         return
 
-    enc_combo, quality_combo, encodings = selection_widgets
-    quality_option_index = quality_combo.get_active()
+    enc_combo, encodings = selection_widgets
 
-    # 'encodings' is subset of 'renderconsumer.encoding_options' because libx264 was always buggy for this 
-    # use. We find out right 'renderconsumer.encoding_options' index for rendering.
-    selected_encoding_option_index = enc_combo.get_active()
-    enc = encodings[selected_encoding_option_index]
-    encoding_option_index = renderconsumer.encoding_options.index(enc)
-    
-    dialog.destroy()
+    encoding_option_index = enc_combo.get_active()
         
-    extension_text = "." + renderconsumer.encoding_options[encoding_option_index].extension
+    dialog.destroy()
+
+    extension_text = "." + renderconsumer.transcode_encodings[encoding_option_index].extension
 
     clip = transition_data["clip"]
     track =  transition_data["track"]
@@ -420,7 +415,6 @@ def _transition_RE_render_dialog_callback(dialog, response_id, selection_widgets
 
     render.render_single_track_transition_clip( producer_tractor,
                                                 encoding_option_index,
-                                                quality_option_index, 
                                                 str(extension_text), 
                                                 _transition_RE_render_complete,
                                                 window_text)
@@ -494,7 +488,11 @@ def create_length_changed_transition(track, index, new_length):
                         sorted_wipe_luma_index, 
                         softhess)
 
-    encoding_option_index, quality_option_index = PROJECT().get_project_property(appconsts.P_PROP_TRANSITION_ENCODING)
+    try:
+        encoding_option_index = PROJECT().get_project_property(appconsts.P_PROP_TRANSITION_ENCODING)
+    except:
+        encoding_option_index = 0 # appconsts.P_PROP_TRANSITION_ENCODING can be tuple for porjects cerated before v.2.26
+        
     extension_text = "." + renderconsumer.encoding_options[encoding_option_index].extension
 
     # Save transition data into global variable to be available at render complete callback
@@ -506,7 +504,6 @@ def create_length_changed_transition(track, index, new_length):
 
     render.render_single_track_transition_clip( producer_tractor,
                                                 encoding_option_index,
-                                                quality_option_index, 
                                                 str(extension_text), 
                                                 _length_changed_transition_rendered_callback,
                                                 window_text)
@@ -570,20 +567,18 @@ def _RE_render_all_dialog_callback(dialog, response_id, selection_widgets, reren
         return
 
     # Get input data
-    enc_combo, quality_combo, encodings = selection_widgets
-    quality_option_index = quality_combo.get_active()
-    
-    # 'encodings' is subset of 'renderconsumer.encoding_options' because libx264 was always buggy for this 
-    # use. We find out right 'renderconsumer.encoding_options' index for rendering.
-    selected_encoding_option_index = enc_combo.get_active()
-    enc = encodings[selected_encoding_option_index]
-    encoding_option_index = renderconsumer.encoding_options.index(enc)
-    
-    extension_text = "." + renderconsumer.encoding_options[encoding_option_index].extension
+    enc_combo, encodings = selection_widgets
+
+    encoding_option_index = enc_combo.get_active()
+
+        
+    dialog.destroy()
+
+    extension_text = "." + renderconsumer.transcode_encodings[encoding_option_index].extension
 
     dialog.destroy()
     
-    renrender_window = singletracktransitiondialogs.ReRenderderAllWindow((encoding_option_index, quality_option_index, extension_text), rerender_list)
+    renrender_window = singletracktransitiondialogs.ReRenderderAllWindow((encoding_option_index, extension_text), rerender_list)
     renrender_window.create_gui()
     renrender_window.start_render()
 

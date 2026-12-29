@@ -368,12 +368,7 @@ def get_transition_panel(trans_data):
     # Encoding widgets
     encodings, encodings_cb = _get_encodings_widget_and_list()
 
-    #quality_cb = Gtk.ComboBoxText()
     transition_widgets = (encodings_cb, encodings)
-    #encodings_cb.connect("changed", 
-    #                          lambda w,e: _transition_encoding_changed(transition_widgets), 
-    #                          None)
-    #_fill_transition_quality_combo_box(transition_widgets, 10)
     
     _set_saved_encoding(transition_widgets)
     
@@ -392,7 +387,6 @@ def get_transition_panel(trans_data):
     
     enconding_vbox = Gtk.VBox(False, 2)
     enconding_vbox.pack_start(encodings_cb, False, False, 0)
-    #enconding_vbox.pack_start(quality_cb, False, False, 0)
     
     vbox = Gtk.VBox(False, 2)
     vbox.pack_start(get_named_frame(_("Transition Options"),  edit_vbox), True, True, 0)
@@ -425,12 +419,8 @@ def get_transition_re_render_panel(trans_data):
     # Encoding widgets
     encodings, encodings_cb = _get_encodings_widget_and_list()
 
-    #quality_cb = Gtk.ComboBoxText()
-    #transition_widgets = (encodings_cb, encodings, quality_cb)
-    #encodings_cb.connect("changed", 
-    ##                          None)
-    #_fill_transition_quality_combo_box(transition_widgets, 10)
-    
+    transition_widgets = (encodings_cb, encodings)
+
     _set_saved_encoding(transition_widgets)
 
     transition_vbox = Gtk.VBox(False, 2)
@@ -438,7 +428,6 @@ def get_transition_re_render_panel(trans_data):
    
     enconding_vbox = Gtk.VBox(False, 2)
     enconding_vbox.pack_start(encodings_cb, False, False, 0)
-    enconding_vbox.pack_start(quality_cb, False, False, 0)
     
     vbox = Gtk.VBox(False, 2)
     vbox.pack_start(get_named_frame(_("Transition"),  transition_vbox), True, True, 0)
@@ -447,7 +436,7 @@ def get_transition_re_render_panel(trans_data):
     alignment = guiutils.set_margins(vbox, 12, 24, 12, 12)
     alignment.set_size_request(450, 200)
     
-    return (alignment, encodings_cb, quality_cb, encodings)
+    return (alignment, encodings_cb, encodings)
 
 def get_re_render_all_panel(rerender_list, unrenderable):
     rerendercount_label = Gtk.Label(label=_("Transitions to be rerendered:"))
@@ -466,19 +455,12 @@ def get_re_render_all_panel(rerender_list, unrenderable):
     
     # Encoding widgets
     encodings, encodings_cb = _get_encodings_widget_and_list()
-
-    quality_cb = Gtk.ComboBoxText()
-    transition_widgets = (encodings_cb, encodings, quality_cb)
-    encodings_cb.connect("changed", 
-                              lambda w,e: _transition_encoding_changed(transition_widgets), 
-                              None)
-    _fill_transition_quality_combo_box(transition_widgets, 10)
+    transition_widgets = (encodings_cb, encodings)
     
     _set_saved_encoding(transition_widgets)
    
     enconding_vbox = Gtk.VBox(False, 2)
     enconding_vbox.pack_start(encodings_cb, False, False, 0)
-    enconding_vbox.pack_start(quality_cb, False, False, 0)
     
     vbox = Gtk.VBox(False, 2)
     vbox.pack_start(get_named_frame(_("Info"),  info_vbox), True, True, 0)
@@ -487,49 +469,7 @@ def get_re_render_all_panel(rerender_list, unrenderable):
     alignment = guiutils.set_margins(vbox, 12, 24, 12, 12)
     alignment.set_size_request(450, 120)
     
-    return (alignment, encodings_cb, quality_cb, encodings)
-
-"""    
-def _transition_encoding_changed(widgets):
-    #_fill_transition_quality_combo_box(widgets)
- 
- 
-def _fill_transition_quality_combo_box(widgets, quality_index=-1):
-    # TODO: This not woeking correctly, there is somehight wrong with whole encoding with transitions.
-
-    encodings_cb, encodings, quality_cb = widgets
-    
-    # Init encodings data if needed. TODO: refactor this into miscdataobjects
-    if editorstate.PROJECT().ingest_data == None:
-        editorstate.PROJECT().ingest_data = miscdataobjects.IngestTranscodeData()
-    if editorstate.PROJECT().ingest_data.get_encoding() == miscdataobjects.TRANSCODE_ENCODING_NOT_SET:
-        # Environment has changed and ingest encodigns are now available.
-        editorstate.PROJECT().ingest_data.set_default_encoding(0)
-
-    sel_enc_index = editorstate.PROJECT().ingest_data.get_encoding()
-    print(sel_enc_index)
-    sel_enc = encodings[sel_enc_index]
-    print(sel_enc)
-    enc_index = renderconsumer.encoding_options.index(sel_enc)
-    encoding = renderconsumer.encoding_options[enc_index]
-    
-    #print("encoding.quality_default_index, quality_index", encoding.quality_default_index, quality_index)
-        
-    #quality_cb.get_model().clear()
-    #for quality_option in encoding.quality_options:
-    #    quality_cb.append_text(quality_option.name)
-
-    #if quality_index == -1:
-
-    #    if encoding.quality_default_index != None:
-    #        quality_cb.set_active(encoding.quality_default_index)
-    #    else:
-    #        #print("asdasdasdasd")
-    #        quality_cb.set_active(0)
-    #else:
-        #print("adasd")
-    #    quality_cb.set_active(quality_index)
-"""
+    return (alignment, encodings_cb, encodings)
 
 def _set_saved_encoding(transition_widgets):
     saved_encoding = editorstate.PROJECT().get_project_property(appconsts.P_PROP_TRANSITION_ENCODING)
