@@ -96,7 +96,7 @@ def do_clip_insert(track, new_clip, tline_pos, use_clip_in=False):
 
     updater.display_tline_cut_frame(track, index + 1, True)
 
-def do_multiple_clip_insert(track, clips, tline_pos, use_as_action_build_func_for_paste=False):
+def do_multiple_clip_insert(track, clips, tline_pos):
     index = _get_insert_index(track, tline_pos)
     
     # Can't put audio media on video track
@@ -115,8 +115,6 @@ def do_multiple_clip_insert(track, clips, tline_pos, use_as_action_build_func_fo
             "clips":clips,
             "index":index}
     action = edit.insert_multiple_action(data)
-    if use_as_action_build_func_for_paste == True:
-        return action
     action.do_edit()
 
     updater.display_tline_cut_frame(track, index)
