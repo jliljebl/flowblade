@@ -1129,7 +1129,7 @@ def _insert_multiple_on_blank_undo(self):
         
 def _insert_multiple_on_blank_redo(self):
     blank_clip = self.track.clips[self.index]
-    self.orig_blank_length = blank_clip.clip_out - blank_clip.clip_in
+    self.orig_blank_length = blank_clip.clip_length()
     _cut_blank(self.track, self.index, self.blank_cut_frame, blank_clip)
     
     for i in range(0, len(self.clips)):

@@ -1159,7 +1159,7 @@ def do_timeline_objects_paste():
                 continue
             if ((new_clip.media_type == appconsts.AUDIO)
                and (track.type == appconsts.VIDEO)):        
-                _display_no_audio_on_video_msg(track)
+                editevent._display_no_audio_on_video_msg(track)
                 return
         
         try:
@@ -1170,12 +1170,7 @@ def do_timeline_objects_paste():
         
         # Paste clips.
         # Clips are pasted after track content end.
-        if track.get_length() - 2 < tline_pos:
-            data = {"track":track,
-                    "clips":new_clips}
-            action = edit.append_multiple_action(data)
-            action.do_edit()
-        elif track.get_length() < tline_pos:
+        if track.get_length() < tline_pos:
             blank_length = tline_pos - track.get_length() 
             # Do edit
             data = {"track":track,
@@ -1183,10 +1178,16 @@ def do_timeline_objects_paste():
                     "blank_length":blank_length}
             action = edit.insert_multiple_after_end_action(data)
             action.do_edit()
+        # Clips are pasted at track content end, playhead on last frame counts as end.
+        elif track.get_length() - 2 < tline_pos:
+            data = {"track":track,
+                    "clips":new_clips}
+            action = edit.append_multiple_action(data)
+            action.do_edit()
         # Clips are pasted on blank.
         elif paste_on_blank == True and paste_on_cut == False:
-            index = editevent._get_insert_index(track, tline_pos)
-            blank_cut_frame = tline_pos - current_sequence().get_closest_cut_frame(track.id, tline_pos)
+            index = track.get_clip_index_at(tline_pos)
+            blank_cut_frame = tline_pos - track.clip_start(index)
             data = {"track":track,
                     "clips":new_clips,
                     "index":index,
@@ -1213,7 +1214,11 @@ def do_timeline_objects_paste():
                         "clip_cut_frame":clip_frame}
                 cut_action = edit.cut_action(data)
         
-                multi_insert_action = editevent.do_multiple_clip_insert(track, paste_clips, tline_pos, True)
+                # Clips go between the two halves created by the cut.
+                data = {"track":track,
+                        "clips":paste_clips,
+                        "index":index + 1}
+                multi_insert_action = edit.insert_multiple_action(data)
                 actions = [cut_action, multi_insert_action]
                 consolidated_action = edit.ConsolidatedEditAction(actions)
                 consolidated_action.do_consolidated_edit()
