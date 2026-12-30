@@ -592,6 +592,7 @@ def _set_key_names():
     _key_names['left'] = _("Left Arrow")
     _key_names['right'] = _("Right Arrow")
     _key_names['delete'] = _("Delete")
+    _key_names['backspace'] = _("Backspace")
     _key_names['home'] = _("HOME")
     _key_names['end'] = _("END")
     _key_names['1'] = "1"
