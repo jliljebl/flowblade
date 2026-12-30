@@ -86,7 +86,7 @@ NVENC_encs = []
 VAAPI_encs = []
 
 # Default encoding name.
-DEFAULT_ENCODING_NAME = "H.264 / .mp4" 
+DEFAULT_ENCODING_NAME = "H.264 Main Profile / .mp4"
 
 # Replace strings and attribute values.
 BITRATE_RPL = "%BITRATE%"
